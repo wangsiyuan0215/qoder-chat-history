@@ -1,0 +1,103 @@
+{
+  "name": "qoder-chat-history",
+  "displayName": "%qoderChatHistory.displayName%",
+  "description": "%qoderChatHistory.description%",
+  "version": "1.3.10",
+  "publisher": "siyuanwang",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wangsiyuan0215/qoder-chat-history.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "qoderChatHistory.toggle",
+        "title": "%qoderChatHistory.command.toggle.title%",
+        "icon": "$(history)"
+      },
+      {
+        "command": "qoderChatHistory.newChat",
+        "title": "%qoderChatHistory.command.newChat.title%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "qoderChatHistory.refresh",
+        "title": "%qoderChatHistory.command.refresh.title%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "qoderChatHistory.search",
+        "title": "%qoderChatHistory.command.search.title%",
+        "icon": "$(search)"
+      },
+      {
+        "command": "qoderChatHistory.clearSearch",
+        "title": "%qoderChatHistory.command.clearSearch.title%",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "qoderChatHistory.openSession",
+        "title": "%qoderChatHistory.command.openSession.title%"
+      },
+      {
+        "command": "qoderChatHistory.revealTranscript",
+        "title": "%qoderChatHistory.command.revealTranscript.title%"
+      },
+      {
+        "command": "qoderChatHistory.copyContinuePrompt",
+        "title": "%qoderChatHistory.command.copyContinuePrompt.title%"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "qoderChatHistory.toggle",
+        "key": "ctrl+shift+h",
+        "mac": "cmd+shift+h"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "qoder-chat-history",
+          "title": "%qoderChatHistory.viewsContainer.title%",
+          "icon": "$(history)"
+        }
+      ]
+    },
+    "views": {
+      "qoder-chat-history": [
+        {
+          "type": "webview",
+          "id": "qoderChatHistory.sessions",
+          "name": "",
+          "icon": "$(history)"
+        }
+      ]
+    },
+    "menus": {}
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.4.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "qoderChatHistory.displayName": "Qoder Chat History",
+  "qoderChatHistory.description": "Browse, search, pin, and reopen local AI chat sessions in Qoder CN IDE. A left-side timeline next to the editor—private, offline, and easy to resume.",
+  "qoderChatHistory.command.toggle.title": "Chat History: Toggle Sidebar",
+  "qoderChatHistory.command.newChat.title": "Chat History: New Chat",
+  "qoderChatHistory.command.refresh.title": "Chat History: Refresh",
+  "qoderChatHistory.command.search.title": "Chat History: Search",
+  "qoderChatHistory.command.clearSearch.title": "Chat History: Clear Search",
+  "qoderChatHistory.command.openSession.title": "Chat History: Open Session",
+  "qoderChatHistory.command.revealTranscript.title": "Chat History: Reveal Transcript",
+  "qoderChatHistory.command.copyContinuePrompt.title": "Chat History: Copy Continue Prompt",
+  "qoderChatHistory.viewsContainer.title": "Chat History"
+}

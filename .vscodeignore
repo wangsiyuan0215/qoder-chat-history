@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+tsconfig.json
+**/*.ts
+**/*.map
+node_modules/**
+*.vsix
+promax-agent-output/**
+promax-agent-config/**
+AGENTS.md
+agent-transcripts/**
+media/logo.svg

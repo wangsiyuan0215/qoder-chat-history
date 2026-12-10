@@ -1,0 +1,185 @@
+# AGENTS.md — Qoder Chat History
+
+Agent-facing context for this repo. Human-oriented docs live in `README.md`.
+
+## What this is
+
+Local VS Code / Qoder CN IDE extension that puts a **Cursor-like chat session list on the left Activity Bar**.
+
+Qoder’s native AI Chat lives in the **right Secondary Side Bar**. This extension does not replace it; it adds a left-side history browser so users can find, pin, archive, preview, and (best-effort) resume local sessions.
+
+- **Product name:** Qoder Chat History (`qoder-chat-history`)
+- **Current version:** 1.3.0 (`package.json`)
+- **Runtime:** VS Code Extension API `^1.85.0`, TypeScript → CommonJS (`out/extension.js`)
+- **Target IDE:** Qoder CN IDE (VS Code fork). Also loads in stock VS Code, but resume/new-chat depend on Qoder-internal commands.
+- **Network:** none. Reads local filesystem only. No telemetry, no remote APIs.
+
+## Business problem
+
+When many Qoder chats accumulate, the right Chat UI is hard to browse. Users need:
+
+1. Time-grouped session list (Pinned / Today / 7d / 30d / Older / Archived)
+2. Pin & archive (mutually exclusive)
+3. Fast open: click = resume; `⌥/Alt`+click = transcript preview
+4. Running / Done hint without an official status API
+5. Search + keyboard navigation + hover snippet
+
+## Architecture (one sentence)
+
+`extension.ts` wires watchers/commands → `SessionScanner` reads local `.jsonl` (+ optional `local.db` titles) → `SessionsViewProvider` renders a Webview list → `SessionOpener` resumes via Qoder commands or falls back to markdown preview.
+
+```text
+┌─────────────────┐     scan / watch      ┌──────────────────┐
+│  ~/.qoder-cn/   │ ───────────────────► │ SessionScanner   │
+│  + local.db     │                       │ sessionTitles    │
+└─────────────────┘                       │ sessionId        │
+                                          └────────┬─────────┘
+                                                   │ ChatSession[]
+                                          ┌────────▼─────────┐
+┌─────────────────┐   postMessage         │ SessionsView     │
+│ Webview UI      │ ◄───────────────────► │ Provider         │
+│ (inline HTML)   │   pin/archive/open    │ (globalState)    │
+└─────────────────┘                       └────────┬─────────┘
+                                                   │ open(session)
+                                          ┌────────▼─────────┐
+                                          │ SessionOpener    │
+                                          │ aicoding.chat.*  │
+                                          └──────────────────┘
+```
+
+### Source map (`src/`)
+
+| File | Responsibility |
+|---|---|
+| `extension.ts` | Activate, register commands/webview, fs.watch + poll refresh, welcome tip |
+| `sessionsViewProvider.ts` | Webview HTML/CSS/JS, list payload, pin/archive/search/scroll/collapse state |
+| `sessionScanner.ts` | Discover transcripts, parse meta/title, infer `runStatus`, time grouping |
+| `sessionOpener.ts` | Resume / preview / hover snippet / continue-prompt clipboard |
+| `sessionTitles.ts` | Read official tab titles from Qoder `local.db` via `sqlite3` |
+| `sessionId.ts` | Expand 8-char conversation-history prefix → full UUID |
+| `i18n.ts` | `vscode.l10n.t` UI strings + relative time |
+| `types.ts` | `ChatSession`, groups, webview list payload |
+
+Compiled output: `out/` (gitignored). Package ships compiled JS via `vsce`.
+
+### Data sources (read-only)
+
+```text
+~/.qoder-cn/cache/projects/*/conversation-history/*/*.jsonl   # preferred (newer)
+~/.qoder-cn/projects/*/transcript/*.jsonl                     # legacy
+~/.qoder-cn/cache/experts/<uuid>/                             # full UUID resolve
+~/Library/Application Support/QoderCN/User/workspaceStorage/*/chatEditingSessions/
+~/Library/Application Support/QoderCN/SharedClientCache/cache/db/local.db  # titles
+```
+
+- Skip `*.session.execution.*.jsonl` (not conversation transcripts).
+- On ID collision, conversation-history wins over legacy transcript.
+- Titles: official `chat_session.session_title` from `local.db` if `sqlite3` works; else first real user prompt excerpt.
+
+### Persistence (extension `globalState`)
+
+| Key | Purpose |
+|---|---|
+| `pinnedSessionIds` | Pin order |
+| `archivedSessionIds` | Archive list |
+| `sessionsViewState` | Scroll + group collapsed flags |
+| `qoderChatHistory.welcomeShown.v6` | One-shot welcome |
+
+Pin ↔ archive are mutually exclusive in `SessionsViewProvider`.
+
+### Refresh model
+
+- `fs.watch` on project roots (+ `local.db` when present), debounced ~200ms
+- Visibility-aware poll: hidden 8s / idle 2.5s / has Running 800ms
+- Focus window / theme change → refresh
+
+### Open / resume contract (best-effort)
+
+Resume tries Qoder-internal commands in order, then falls back to temp markdown preview:
+
+1. `aicoding.chat.history(fullId, sessionType, title)`
+2. shorter arities / prefix id variants
+3. Preview temp file under `/tmp/qoder-chat-history/`
+4. Offer “Copy Continue Prompt”
+
+New chat tries: `aicoding.chat.newChat` → `aicoding.chat.new` → `workbench.action.chat.newChat`.
+
+**Do not treat these commands as a stable public API.** Signatures vary by Qoder version; keep the try-chain pattern.
+
+### Running / Done inference
+
+No public run-status API. Infer from transcript:
+
+- File size growing (or recently grew within hold window) → `running`
+- Last role `user` and mtime still “fresh” → `running` (longer window if focused)
+- Else → `done`
+
+Focused session uses longer hold/wait so mid-stream polls don’t flicker.
+
+## Commands / UX surface
+
+- View: Activity Bar container `qoder-chat-history` → webview `qoderChatHistory.sessions`
+- Toggle: `qoderChatHistory.toggle` (`Cmd/Ctrl+Shift+H`)
+- Also: `newChat`, `refresh`, `search`, `clearSearch`, `openSession`, `revealTranscript`, `copyContinuePrompt`
+- Activation: `onStartupFinished`
+
+i18n: `package.nls*.json` + `l10n/bundle.l10n.zh-cn.json` + `vscode.l10n.t` in code. Follow IDE language.
+
+## Build & package
+
+```bash
+npm install
+npm run compile          # tsc → out/
+npm run watch            # tsc -watch
+npm run package          # vsce package --no-dependencies → *.vsix
+```
+
+Dev install in Qoder: **Developer: Install Extension from Location…** → this repo root.
+
+VSIX install:
+
+```bash
+QODER="/Applications/Qoder CN IDE.app/Contents/Resources/app/bin/code"
+"$QODER" --install-extension ./qoder-chat-history-*.vsix --force
+```
+
+No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check (assert demo or one tiny test file) per project ponytail rules — don’t add a framework unless asked.
+
+## Coding conventions for agents
+
+- **Smallest correct diff.** No new deps, no abstractions, no drive-by refactors.
+- TypeScript `strict`; prefer `const` arrow functions; named exports where natural.
+- Keep the webview **self-contained** inside `sessionsViewProvider.ts` (`getHtml`) unless the user asks to split assets.
+- UI strings go through `vscode.l10n.t` / `getUiStrings()`; update `l10n/` + `package.nls*.json` together when adding user-visible text.
+- Prefer reading/writing through existing helpers (`SessionScanner`, `SessionOpener`, `resolveFullSessionId`, `buildHoverSnippet`) instead of duplicating filesystem/JSONL parsing.
+- Escape any transcript text before injecting into HTML (`escapeHtml` pattern already in the provider).
+- When changing resume behavior, extend the **attempt chain**; don’t assume a single command signature.
+- When changing run-status inference, consider flicker on focused vs unfocused sessions.
+
+## Boundaries — do not
+
+- Do not call remote Qoder / Capgemini / usage APIs (not available to 3rd-party extensions; out of scope).
+- Do not write into `~/.qoder-cn/**` session transcripts or `local.db` (read-only consumers).
+- Do not commit secrets, PATs, or user chat contents. Local paths above are machine-private.
+- Do not add Node UI frameworks, bundlers, or React for the sidebar unless explicitly requested — current UI is inline webview HTML.
+- Do not “fix” missing resume by inventing undocumented Qoder RPCs; fall back to preview + continue prompt.
+- Do not treat Running/Done as authoritative product status in copy or docs.
+
+## Quick change recipes
+
+| Goal | Touch |
+|---|---|
+| List layout / pin / archive / keyboard | `sessionsViewProvider.ts` |
+| Discover paths / title / runStatus / groups | `sessionScanner.ts` |
+| Resume / preview / hover snippet | `sessionOpener.ts` |
+| Official titles | `sessionTitles.ts` |
+| UUID prefix expand | `sessionId.ts` |
+| Commands / watchers / poll | `extension.ts` |
+| Manifest / keybinding / view contrib | `package.json` + nls files |
+
+## Known ceilings (intentional)
+
+- Resume is best-effort against private IDE commands.
+- Status is inferred, not live from the chat engine.
+- Title DB needs local `sqlite3` CLI; silently falls back if missing/locked.
+- macOS-oriented `local.db` / Application Support paths; Linux/Windows Qoder layouts may need path ports later.
