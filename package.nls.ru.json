@@ -1,0 +1,13 @@
+{
+  "qoderChatHistory.displayName": "История чатов Qoder",
+  "qoderChatHistory.description": "Просматривайте, ищите, закрепляйте и вновь открывайте локальные сеансы ИИ-чата в Qoder CN IDE. Временная шкала слева от редактора—приватно, офлайн и удобно продолжать.",
+  "qoderChatHistory.command.toggle.title": "История чатов: Переключить боковую панель",
+  "qoderChatHistory.command.newChat.title": "История чатов: Новый чат",
+  "qoderChatHistory.command.refresh.title": "История чатов: Обновить",
+  "qoderChatHistory.command.search.title": "История чатов: Поиск",
+  "qoderChatHistory.command.clearSearch.title": "История чатов: Очистить поиск",
+  "qoderChatHistory.command.openSession.title": "История чатов: Открыть сеанс",
+  "qoderChatHistory.command.revealTranscript.title": "История чатов: Показать транскрипт",
+  "qoderChatHistory.command.copyContinuePrompt.title": "История чатов: Копировать продолжение",
+  "qoderChatHistory.viewsContainer.title": "История чатов"
+}

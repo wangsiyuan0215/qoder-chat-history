@@ -1,0 +1,13 @@
+{
+  "qoderChatHistory.displayName": "Qoder Chatverlauf",
+  "qoderChatHistory.description": "Lokale KI-Chatsitzungen in Qoder CN IDE durchsuchen, anheften und erneut öffnen. Eine Timeline links neben dem Editor—privat, offline und leicht fortsetzbar.",
+  "qoderChatHistory.command.toggle.title": "Chatverlauf: Seitenleiste umschalten",
+  "qoderChatHistory.command.newChat.title": "Chatverlauf: Neuer Chat",
+  "qoderChatHistory.command.refresh.title": "Chatverlauf: Aktualisieren",
+  "qoderChatHistory.command.search.title": "Chatverlauf: Suchen",
+  "qoderChatHistory.command.clearSearch.title": "Chatverlauf: Suche löschen",
+  "qoderChatHistory.command.openSession.title": "Chatverlauf: Sitzung öffnen",
+  "qoderChatHistory.command.revealTranscript.title": "Chatverlauf: Transkript anzeigen",
+  "qoderChatHistory.command.copyContinuePrompt.title": "Chatverlauf: Weiterführende Eingabe kopieren",
+  "qoderChatHistory.viewsContainer.title": "Chatverlauf"
+}
