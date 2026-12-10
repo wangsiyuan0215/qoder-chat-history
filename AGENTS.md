@@ -25,7 +25,7 @@ When many Qoder chats accumulate, the right Chat UI is hard to browse. Users nee
 2. Pin & archive (mutually exclusive)
 3. Fast open: click = resume; `⌥/Alt`+click = transcript preview
 4. Running / Done hint without an official status API
-5. Search + keyboard navigation + hover snippet
+5. Search + keyboard navigation
 
 ## Architecture (one sentence)
 
@@ -57,7 +57,7 @@ When many Qoder chats accumulate, the right Chat UI is hard to browse. Users nee
 | `extension.ts`            | Activate, register commands/webview, fs.watch + poll refresh, welcome tip   |
 | `sessionsViewProvider.ts` | Webview HTML/CSS/JS, list payload, pin/archive/search/scroll/collapse state |
 | `sessionScanner.ts`       | Discover transcripts, parse meta/title, infer `runStatus`, time grouping    |
-| `sessionOpener.ts`        | Resume / preview / hover snippet / continue-prompt clipboard                |
+| `sessionOpener.ts`        | Resume / preview / continue-prompt clipboard                                |
 | `sessionTitles.ts`        | Read official tab titles from Qoder `local.db` via `sqlite3`                |
 | `sessionId.ts`            | Expand 8-char conversation-history prefix → full UUID                       |
 | `i18n.ts`                 | `vscode.l10n.t` UI strings + relative time                                  |
@@ -137,16 +137,35 @@ npm run watch            # tsc -watch
 npm run package          # vsce package --no-dependencies → *.vsix
 ```
 
-Dev install in Qoder: **Developer: Install Extension from Location…** → this repo root.
+No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check (assert demo or one tiny test file) per project ponytail rules — don’t add a framework unless asked.
 
-VSIX install:
+## Local debug (sync to Qoder CN IDE)
+
+Default target IDE on this machine:
 
 ```bash
 QODER="/Applications/Qoder CN IDE.app/Contents/Resources/app/bin/code"
-"$QODER" --install-extension ./qoder-chat-history-*.vsix --force
 ```
 
-No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check (assert demo or one tiny test file) per project ponytail rules — don’t add a framework unless asked.
+**After any code change that affects the running extension** (UI, logic, i18n, manifest), agents must package and sync end-to-end — do not wait for the user to say 同步, and do not only compile and stop:
+
+1. `npm run package` (runs `compile` via prepublish) → `qoder-chat-history-<version>.vsix`
+2. Install into **both** profiles used locally:
+   ```bash
+   "$QODER" --install-extension "./qoder-chat-history-<version>.vsix" --force --profile Default
+   "$QODER" --install-extension "./qoder-chat-history-<version>.vsix" --force --profile siyuan-profile
+   ```
+3. Remind once to **Developer: Reload Window** if the user still needs a reload for the change to show.
+
+Rules:
+
+- Prefer VSIX install over “Install Extension from Location…”; location install is fine for one-off manual debugging.
+- Docs-only edits (`AGENTS.md`, comments) do not require sync unless the user asks.
+- If the user says **升版后再同步**: bump `package.json` `version`, append **更新记录** in `README.md` (newest first), then package + install both profiles. Do not Marketplace-publish unless asked.
+- If the user names specific profiles, install only those; otherwise always cover `Default` + `siyuan-profile`.
+- Verify with `"$QODER" --list-extensions --show-versions --profile <name>` and expect `siyuanwang.qoder-chat-history@<version>`.
+- Do not leave stale older `*.vsix` as the install target — pin the path to the version just packaged.
+- Webview-only tweaks still need a reload after install; `npm run watch` alone does not update an already-installed VSIX.
 
 ## Publish (GitHub Actions + Marketplace Trusted Publishing)
 
@@ -173,7 +192,7 @@ Typical release: update release notes / description → bump `package.json` vers
 - TypeScript `strict`; prefer `const` arrow functions; named exports where natural.
 - Keep the webview **self-contained** inside `sessionsViewProvider.ts` (`getHtml`) unless the user asks to split assets.
 - UI strings go through `vscode.l10n.t` / `getUiStrings()`; update `l10n/` + `package.nls*.json` together when adding user-visible text.
-- Prefer reading/writing through existing helpers (`SessionScanner`, `SessionOpener`, `resolveFullSessionId`, `buildHoverSnippet`) instead of duplicating filesystem/JSONL parsing.
+- Prefer reading/writing through existing helpers (`SessionScanner`, `SessionOpener`, `resolveFullSessionId`) instead of duplicating filesystem/JSONL parsing.
 - Escape any transcript text before injecting into HTML (`escapeHtml` pattern already in the provider).
 - When changing resume behavior, extend the **attempt chain**; don’t assume a single command signature.
 - When changing run-status inference, consider flicker on focused vs unfocused sessions.
@@ -194,7 +213,7 @@ Typical release: update release notes / description → bump `package.json` vers
 | ------------------------------------------- | ----------------------------------------- |
 | List layout / pin / archive / keyboard      | `sessionsViewProvider.ts`                 |
 | Discover paths / title / runStatus / groups | `sessionScanner.ts`                       |
-| Resume / preview / hover snippet            | `sessionOpener.ts`                        |
+| Resume / preview / continue prompt          | `sessionOpener.ts`                        |
 | Official titles                             | `sessionTitles.ts`                        |
 | UUID prefix expand                          | `sessionId.ts`                            |
 | Commands / watchers / poll                  | `extension.ts`                            |

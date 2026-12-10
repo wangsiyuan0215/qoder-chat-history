@@ -7,8 +7,6 @@ import type { ChatSession } from "./types";
 
 const MAX_PREVIEW_MESSAGES = 30;
 const MAX_MESSAGE_CHARS = 4000;
-const HOVER_TAIL_BYTES = 24 * 1024;
-const HOVER_SNIPPET_CHARS = 160;
 
 const extractPreviewText = (value: unknown): string => {
   if (typeof value === "string") {
@@ -111,81 +109,6 @@ const buildTranscriptMarkdown = (session: ChatSession): string => {
   }
 
   return lines.join("\n");
-};
-
-const readFileTail = (filePath: string, maxBytes: number): { text: string; mtimeMs: number } => {
-  const fd = fs.openSync(filePath, "r");
-  try {
-    const stat = fs.fstatSync(fd);
-    const start = Math.max(0, stat.size - maxBytes);
-    const length = stat.size - start;
-    const buffer = Buffer.alloc(length);
-    fs.readSync(fd, buffer, 0, length, start);
-    let text = buffer.toString("utf8");
-    if (start > 0) {
-      const nl = text.indexOf("\n");
-      if (nl >= 0) {
-        text = text.slice(nl + 1);
-      }
-    }
-    return { text, mtimeMs: stat.mtimeMs };
-  } finally {
-    fs.closeSync(fd);
-  }
-};
-
-const clipSnippet = (value: string): string => {
-  const trimmed = value.replace(/\s+/g, " ").trim();
-  if (trimmed.length <= HOVER_SNIPPET_CHARS) {
-    return trimmed;
-  }
-  return `${trimmed.slice(0, HOVER_SNIPPET_CHARS)}…`;
-};
-
-export interface HoverSnippet {
-  mtimeMs: number;
-  user: string;
-  assistant: string;
-}
-
-/** Last user + assistant turn from transcript tail (for hover popover). */
-export const buildHoverSnippet = (session: ChatSession): HoverSnippet => {
-  try {
-    const { text, mtimeMs } = readFileTail(session.transcriptPath, HOVER_TAIL_BYTES);
-    let user = "";
-    let assistant = "";
-    for (const line of text.split(/\r?\n/).filter(Boolean)) {
-      let parsed: Record<string, unknown>;
-      try {
-        parsed = JSON.parse(line) as Record<string, unknown>;
-      } catch {
-        continue;
-      }
-      const type = typeof parsed.type === "string" ? parsed.type : "";
-      const role =
-        type === "user" || parsed.role === "user"
-          ? "user"
-          : type === "assistant" || parsed.role === "assistant"
-            ? "assistant"
-            : "";
-      if (!role) {
-        continue;
-      }
-      const raw = extractPreviewText(parsed.message ?? parsed).trim();
-      if (!raw) {
-        continue;
-      }
-      if (role === "user") {
-        user = clipSnippet(raw);
-        assistant = "";
-      } else {
-        assistant = clipSnippet(raw);
-      }
-    }
-    return { mtimeMs, user, assistant };
-  } catch {
-    return { mtimeMs: 0, user: "", assistant: "" };
-  }
 };
 
 export class SessionOpener {

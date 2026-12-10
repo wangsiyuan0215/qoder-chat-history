@@ -32,9 +32,6 @@ export interface SessionListPayload {
     unpin: string;
     archive: string;
     unarchive: string;
-    previewUser: string;
-    previewAssistant: string;
-    previewEmpty: string;
   };
   groups: Array<{
     id: SessionGroupId;

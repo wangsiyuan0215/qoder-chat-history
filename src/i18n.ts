@@ -13,9 +13,6 @@ export interface UiStrings {
   unpin: string;
   archive: string;
   unarchive: string;
-  previewUser: string;
-  previewAssistant: string;
-  previewEmpty: string;
   groups: Record<SessionGroupId, string>;
 }
 
@@ -31,9 +28,6 @@ export const getUiStrings = (): UiStrings => ({
   unpin: vscode.l10n.t("Click to unpin"),
   archive: vscode.l10n.t("Click to archive"),
   unarchive: vscode.l10n.t("Click to unarchive"),
-  previewUser: vscode.l10n.t("User"),
-  previewAssistant: vscode.l10n.t("Assistant"),
-  previewEmpty: vscode.l10n.t("No preview available."),
   groups: {
     pinned: vscode.l10n.t("Pinned"),
     today: vscode.l10n.t("Today"),
