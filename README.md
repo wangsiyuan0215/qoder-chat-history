@@ -14,19 +14,19 @@
 
 按「过去 7 天 / 过去 30 天 / 更早」分组浏览全部会话，支持搜索与新建对话。
 
-![左侧聊天历史时间线](media/screenshots/01-sidebar-timeline.png)
+![左侧聊天历史时间线](https://raw.githubusercontent.com/wangsiyuan0215/qoder-chat-history/main/media/screenshots/01-sidebar-timeline.png)
 
 ### 从 Activity Bar 一键打开
 
 点击左侧历史图标即可展开侧边栏，与资源管理器、搜索等入口并列，随时查看最近会话。
 
-![Activity Bar 入口](media/screenshots/02-activity-bar.png)
+![Activity Bar 入口](https://raw.githubusercontent.com/wangsiyuan0215/qoder-chat-history/main/media/screenshots/02-activity-bar.png)
 
 ### 与右侧 Qoder Chat 配合使用
 
 左侧管历史与找回，右侧继续深度对话；两边互不抢位，工作流更顺畅。
 
-![与 Qoder Chat 并用](media/screenshots/03-with-qoder-chat.png)
+![与 Qoder Chat 并用](https://raw.githubusercontent.com/wangsiyuan0215/qoder-chat-history/main/media/screenshots/03-with-qoder-chat.png)
 
 ---
 
