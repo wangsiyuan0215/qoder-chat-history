@@ -9,7 +9,10 @@ Local VS Code / Qoder CN IDE extension that puts a **Cursor-like chat session li
 Qoder’s native AI Chat lives in the **right Secondary Side Bar**. This extension does not replace it; it adds a left-side history browser so users can find, pin, archive, preview, and (best-effort) resume local sessions.
 
 - **Product name:** Qoder Chat History (`qoder-chat-history`)
-- **Current version:** 1.3.0 (`package.json`)
+- **Publisher:** `siyuanwang`
+- **Current version:** see `package.json` (do not hardcode here)
+- **Git:** https://github.com/wangsiyuan0215/qoder-chat-history
+- **VS Marketplace (manage):** https://marketplace.visualstudio.com/manage/publishers/siyuanwang
 - **Runtime:** VS Code Extension API `^1.85.0`, TypeScript → CommonJS (`out/extension.js`)
 - **Target IDE:** Qoder CN IDE (VS Code fork). Also loads in stock VS Code, but resume/new-chat depend on Qoder-internal commands.
 - **Network:** none. Reads local filesystem only. No telemetry, no remote APIs.
@@ -49,16 +52,16 @@ When many Qoder chats accumulate, the right Chat UI is hard to browse. Users nee
 
 ### Source map (`src/`)
 
-| File | Responsibility |
-|---|---|
-| `extension.ts` | Activate, register commands/webview, fs.watch + poll refresh, welcome tip |
+| File                      | Responsibility                                                              |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `extension.ts`            | Activate, register commands/webview, fs.watch + poll refresh, welcome tip   |
 | `sessionsViewProvider.ts` | Webview HTML/CSS/JS, list payload, pin/archive/search/scroll/collapse state |
-| `sessionScanner.ts` | Discover transcripts, parse meta/title, infer `runStatus`, time grouping |
-| `sessionOpener.ts` | Resume / preview / hover snippet / continue-prompt clipboard |
-| `sessionTitles.ts` | Read official tab titles from Qoder `local.db` via `sqlite3` |
-| `sessionId.ts` | Expand 8-char conversation-history prefix → full UUID |
-| `i18n.ts` | `vscode.l10n.t` UI strings + relative time |
-| `types.ts` | `ChatSession`, groups, webview list payload |
+| `sessionScanner.ts`       | Discover transcripts, parse meta/title, infer `runStatus`, time grouping    |
+| `sessionOpener.ts`        | Resume / preview / hover snippet / continue-prompt clipboard                |
+| `sessionTitles.ts`        | Read official tab titles from Qoder `local.db` via `sqlite3`                |
+| `sessionId.ts`            | Expand 8-char conversation-history prefix → full UUID                       |
+| `i18n.ts`                 | `vscode.l10n.t` UI strings + relative time                                  |
+| `types.ts`                | `ChatSession`, groups, webview list payload                                 |
 
 Compiled output: `out/` (gitignored). Package ships compiled JS via `vsce`.
 
@@ -78,12 +81,12 @@ Compiled output: `out/` (gitignored). Package ships compiled JS via `vsce`.
 
 ### Persistence (extension `globalState`)
 
-| Key | Purpose |
-|---|---|
-| `pinnedSessionIds` | Pin order |
-| `archivedSessionIds` | Archive list |
-| `sessionsViewState` | Scroll + group collapsed flags |
-| `qoderChatHistory.welcomeShown.v6` | One-shot welcome |
+| Key                                | Purpose                        |
+| ---------------------------------- | ------------------------------ |
+| `pinnedSessionIds`                 | Pin order                      |
+| `archivedSessionIds`               | Archive list                   |
+| `sessionsViewState`                | Scroll + group collapsed flags |
+| `qoderChatHistory.welcomeShown.v6` | One-shot welcome               |
 
 Pin ↔ archive are mutually exclusive in `SessionsViewProvider`.
 
@@ -167,15 +170,15 @@ No unit test harness yet. For non-trivial logic changes, leave the smallest runn
 
 ## Quick change recipes
 
-| Goal | Touch |
-|---|---|
-| List layout / pin / archive / keyboard | `sessionsViewProvider.ts` |
-| Discover paths / title / runStatus / groups | `sessionScanner.ts` |
-| Resume / preview / hover snippet | `sessionOpener.ts` |
-| Official titles | `sessionTitles.ts` |
-| UUID prefix expand | `sessionId.ts` |
-| Commands / watchers / poll | `extension.ts` |
-| Manifest / keybinding / view contrib | `package.json` + nls files |
+| Goal                                        | Touch                      |
+| ------------------------------------------- | -------------------------- |
+| List layout / pin / archive / keyboard      | `sessionsViewProvider.ts`  |
+| Discover paths / title / runStatus / groups | `sessionScanner.ts`        |
+| Resume / preview / hover snippet            | `sessionOpener.ts`         |
+| Official titles                             | `sessionTitles.ts`         |
+| UUID prefix expand                          | `sessionId.ts`             |
+| Commands / watchers / poll                  | `extension.ts`             |
+| Manifest / keybinding / view contrib        | `package.json` + nls files |
 
 ## Known ceilings (intentional)
 
