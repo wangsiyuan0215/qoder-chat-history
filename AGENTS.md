@@ -159,7 +159,13 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 - Trusted Publishing policy (publisher `siyuanwang`): owner `wangsiyuan0215`, repo `qoder-chat-history`, workflow `publish.yml`, Environment empty
 - Manage: https://marketplace.visualstudio.com/manage/publishers/siyuanwang → Trusted Publishing
 
-Typical release: bump `package.json` version → commit/push → run **Publish** workflow.
+Typical release: update release notes / description → bump `package.json` version → commit/push → run **Publish** workflow.
+
+**Release constraint (required before every publish):**
+
+1. Record what this version changes in `README.md` under **更新记录** (newest first: version + date + short bullets). Marketplace listing uses the README — leave it empty or stale for a release is not allowed.
+2. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together.
+3. Do not bump version / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
 
 ## Coding conventions for agents
 
@@ -180,6 +186,7 @@ Typical release: bump `package.json` version → commit/push → run **Publish**
 - Do not add Node UI frameworks, bundlers, or React for the sidebar unless explicitly requested — current UI is inline webview HTML.
 - Do not “fix” missing resume by inventing undocumented Qoder RPCs; fall back to preview + continue prompt.
 - Do not treat Running/Done as authoritative product status in copy or docs.
+- Do not publish a Marketplace release without updating `README.md` **更新记录** for that version (see Publish section).
 
 ## Quick change recipes
 
