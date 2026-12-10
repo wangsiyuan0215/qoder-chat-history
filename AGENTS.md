@@ -126,7 +126,7 @@ Focused session uses longer hold/wait so mid-stream polls don’t flicker.
 - Also: `newChat`, `refresh`, `search`, `clearSearch`, `openSession`, `revealTranscript`, `copyContinuePrompt`
 - Activation: `onStartupFinished`
 
-i18n: `package.nls*.json` + `l10n/bundle.l10n.zh-cn.json` + `vscode.l10n.t` in code. Follow IDE language.
+i18n: `package.nls*.json` + `l10n/bundle.l10n.*.json` (`zh-cn` / `de` / `fr` / `ru`) + `vscode.l10n.t` in code. English is the source string in code; other locales are translation maps. Follow IDE language.
 
 ## Build & package
 
@@ -147,6 +147,19 @@ QODER="/Applications/Qoder CN IDE.app/Contents/Resources/app/bin/code"
 ```
 
 No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check (assert demo or one tiny test file) per project ponytail rules — don’t add a framework unless asked.
+
+## Publish (GitHub Actions + Marketplace Trusted Publishing)
+
+Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
+
+- Workflow: `.github/workflows/publish.yml` (filename is part of the Trusted Publishing policy — **do not rename** without updating Marketplace)
+- Trigger: manual `workflow_dispatch` only (`gh workflow run publish.yml` or Actions UI)
+- Job needs `permissions: id-token: write` (+ `contents: read`); publishes with `npx @vscode/vsce publish --no-dependencies --skip-license --oidc`
+- Requires `@vscode/vsce` **^4.1** (OIDC support)
+- Trusted Publishing policy (publisher `siyuanwang`): owner `wangsiyuan0215`, repo `qoder-chat-history`, workflow `publish.yml`, Environment empty
+- Manage: https://marketplace.visualstudio.com/manage/publishers/siyuanwang → Trusted Publishing
+
+Typical release: bump `package.json` version → commit/push → run **Publish** workflow.
 
 ## Coding conventions for agents
 
@@ -170,15 +183,17 @@ No unit test harness yet. For non-trivial logic changes, leave the smallest runn
 
 ## Quick change recipes
 
-| Goal                                        | Touch                      |
-| ------------------------------------------- | -------------------------- |
-| List layout / pin / archive / keyboard      | `sessionsViewProvider.ts`  |
-| Discover paths / title / runStatus / groups | `sessionScanner.ts`        |
-| Resume / preview / hover snippet            | `sessionOpener.ts`         |
-| Official titles                             | `sessionTitles.ts`         |
-| UUID prefix expand                          | `sessionId.ts`             |
-| Commands / watchers / poll                  | `extension.ts`             |
-| Manifest / keybinding / view contrib        | `package.json` + nls files |
+| Goal                                        | Touch                                     |
+| ------------------------------------------- | ----------------------------------------- |
+| List layout / pin / archive / keyboard      | `sessionsViewProvider.ts`                 |
+| Discover paths / title / runStatus / groups | `sessionScanner.ts`                       |
+| Resume / preview / hover snippet            | `sessionOpener.ts`                        |
+| Official titles                             | `sessionTitles.ts`                        |
+| UUID prefix expand                          | `sessionId.ts`                            |
+| Commands / watchers / poll                  | `extension.ts`                            |
+| Manifest / keybinding / view contrib        | `package.json` + nls files                |
+| UI / command i18n                           | `l10n/` + `package.nls*.json` + `i18n.ts` |
+| Marketplace publish workflow                | `.github/workflows/publish.yml`           |
 
 ## Known ceilings (intentional)
 
