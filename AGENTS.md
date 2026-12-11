@@ -58,7 +58,9 @@ When many Qoder chats accumulate, the right Chat UI is hard to browse. Users nee
 | `sessionsViewProvider.ts`   | State, messages, pin/archive, fingerprint `postList`; assembles webview HTML |
 | `webview/sessionsHtml.ts`   | Webview document shell (CSP, chrome, css/script inject)                      |
 | `webview/sessionsCss.ts`    | Sidebar CSS (`--pane-pad-*`, single `#root` scrollport)                      |
-| `webview/sessionsScript.ts` | Inline webview JS (nav, render/patch, scrollActivity); **runtime** copies of structure/nav helpers |
+| `webview/sessionsScript.ts` | Inline webview JS (render/patch, mouse, scrollActivity); **runtime** copies of structure/nav helpers |
+| `webview/sessionsKeyboard.ts` | Webview keyboard ops + New Chat chord (injected into `sessionsScript`) |
+| `newChatShortcut.ts`        | Host labels for New Chat kbd chip (⌥⌘N / Ctrl+Alt+N); keep `package.json` keybindings in sync |
 | `listPayload.ts`            | Host `fingerprintListPayload`; TS copies of structure/`chooseListRenderMode` for `src/__test__` demos only |
 | `src/__test__/`             | Assert demos + TS copies used only by demos (`navAnchor.ts`, `*.demo.ts`; excluded from `tsc` / VSIX) |
 | `timeBuckets.ts`            | Pure today/yesterday/7d/30d/older bucketing (no vscode)                      |
@@ -232,7 +234,8 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 
 | Goal                                        | Touch                                     |
 | ------------------------------------------- | ----------------------------------------- |
-| List layout / pin / archive / keyboard      | `webview/sessionsCss.ts` + `sessionsScript.ts` (+ provider messages) |
+| List layout / pin / archive / keyboard      | `webview/sessionsCss.ts` + `sessionsScript.ts` + `sessionsKeyboard.ts` (+ provider messages) |
+| New Chat shortcut label / chord             | `newChatShortcut.ts` + `package.json` keybindings + `sessionsKeyboard.ts` |
 | List structure key / patch vs rebuild / nav caret | `webview/sessionsScript.ts` **and** `listPayload.ts` / `src/__test__/navAnchor.ts` + demos (keep in sync) |
 | Discover paths / title / runStatus / groups | `sessionScanner.ts`                       |
 | Resume / preview / continue prompt          | `sessionOpener.ts`                        |

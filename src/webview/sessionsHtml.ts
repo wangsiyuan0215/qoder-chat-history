@@ -13,6 +13,10 @@ export interface SessionsHtmlArgs {
   nonce: string;
   lang: string;
   strings: UiStrings;
+  /** Visible kbd label, e.g. ⌥⌘N / Ctrl+Alt+N */
+  newChatShortcut: string;
+  /** aria-keyshortcuts value */
+  newChatShortcutAria: string;
 }
 
 /** Full webview document for the sessions sidebar. */
@@ -20,6 +24,8 @@ export const buildSessionsHtml = ({
   nonce,
   lang,
   strings,
+  newChatShortcut,
+  newChatShortcutAria,
 }: SessionsHtmlArgs): string => `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -32,11 +38,12 @@ ${sessionsCss}
 </head>
 <body>
   <div class="actions">
-    <button class="action" id="newChatBtn" type="button" tabindex="-1" data-nav-id="action:newChat">
+    <button class="action" id="newChatBtn" type="button" tabindex="-1" data-nav-id="action:newChat" aria-keyshortcuts="${escapeHtml(newChatShortcutAria)}">
       <span class="action-icon" aria-hidden="true">
         <svg viewBox="0 0 14 14"><path d="M7.583 2.333a.583.583 0 1 0-1.166 0v4.084H2.333a.583.583 0 1 0 0 1.166h4.084v4.084a.583.583 0 1 0 1.166 0V7.583h4.084a.583.583 0 1 0 0-1.166H7.583V2.333Z"/></svg>
       </span>
       <span>${escapeHtml(strings.newChat)}</span>
+      <span class="action-kbd" aria-hidden="true">${escapeHtml(newChatShortcut)}</span>
     </button>
   </div>
   <div class="search-wrap" id="searchWrap">

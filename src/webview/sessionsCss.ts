@@ -80,9 +80,9 @@ export const sessionsCss = `
       cursor: pointer;
     }
     .action:hover { background: var(--hover); }
+    /* Keyboard caret: same wash as hover; dark fill is only .session.opened */
     .action.selected {
-      background: var(--vscode-list-activeSelectionBackground, var(--hover));
-      color: var(--vscode-list-activeSelectionForeground, var(--fg));
+      background: var(--hover);
       outline: 1px solid var(--focus);
       outline-offset: -1px;
     }
@@ -95,6 +95,18 @@ export const sessionsCss = `
       justify-content: center;
       color: var(--icon);
       flex: 0 0 auto;
+    }
+    .action-kbd {
+      margin-left: auto;
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 16px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fg) 12%, transparent);
+      color: var(--muted);
+      letter-spacing: 0.02em;
     }
     .action-icon svg {
       width: 14px;
@@ -244,12 +256,19 @@ export const sessionsCss = `
     }
     .session:hover { background: var(--hover); }
     .session.selected {
-      background: var(--vscode-list-activeSelectionBackground, var(--hover));
-      color: var(--vscode-list-activeSelectionForeground, var(--fg));
+      background: var(--hover);
       outline: 1px solid var(--focus);
       outline-offset: -1px;
     }
-    .session.selected .meta { color: inherit; opacity: 0.85; }
+    .session.opened {
+      background: var(--vscode-list-activeSelectionBackground, var(--hover));
+      color: var(--vscode-list-activeSelectionForeground, var(--fg));
+    }
+    .session.opened .meta { color: inherit; opacity: 0.85; }
+    .session.opened.selected {
+      outline: 1px solid var(--focus);
+      outline-offset: -1px;
+    }
     .session:focus {
       outline: 1px solid var(--focus);
       outline-offset: -1px;
@@ -378,8 +397,8 @@ export const sessionsCss = `
       color: var(--fg);
     }
     .more.selected {
-      background: var(--vscode-list-activeSelectionBackground, var(--hover));
-      color: var(--vscode-list-activeSelectionForeground, var(--fg));
+      background: var(--hover);
+      color: var(--fg);
       outline: 1px solid var(--focus);
       outline-offset: -1px;
     }

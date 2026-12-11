@@ -1,4 +1,5 @@
 import type { UiStrings } from "../i18n";
+import { sessionsKeyboardScript } from "./sessionsKeyboard";
 
 export interface SessionsScriptArgs {
   strings: Pick<
@@ -24,9 +25,11 @@ export const buildSessionsScript = ({
     const unarchiveSvg = '<svg viewBox="64 64 896 896" aria-hidden="true"><path d="M793 242H366v-74c0-6.7-7.7-10.4-12.9-6.3l-142 112a8 8 0 000 12.6l142 112c5.2 4.1 12.9.4 12.9-6.3v-74h415v470H175c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h618c35.3 0 64-28.7 64-64V306c0-35.3-28.7-64-64-64z"/></svg>';
     let searchTimer;
     let scrollTimer;
-    // Caret (Arrow ±1 origin) vs paint (.selected). Mouse More sets caret only.
+    // Caret (Arrow ±1 origin) vs paint (.selected, hover wash). Mouse More sets caret only.
     let selectedNavId = '';
     let paintSelection = true;
+    /** Session opened via click/Enter — dark activeSelection (.opened). */
+    let openedSessionId = '';
     let restoreScrollTop = 0;
     let lastStructureKey = '';
     const newChatBtn = document.getElementById('newChatBtn');
@@ -153,45 +156,48 @@ export const buildSessionsScript = ({
     const clearNav = () => {
       selectedNavId = '';
       paintSelection = true;
-      if (!newChatBtn) return;
-      newChatBtn.classList.remove('selected');
-      newChatBtn.tabIndex = -1;
+      syncNavDom(false);
     };
 
-    const moveSelection = (delta) => {
-      const items = getNavItems();
-      if (items.length === 0) return;
-      const idx = items.findIndex((el) => getNavId(el) === selectedNavId);
-      // No caret yet: Down → New Chat (first); Up → last session/More.
-      const next = idx < 0
-        ? (delta > 0 ? 0 : items.length - 1)
-        : Math.max(0, Math.min(items.length - 1, idx + delta));
-      setSelectedNav(getNavId(items[next]), true);
+    const syncOpenedDom = () => {
+      root.querySelectorAll('.session').forEach((el) => {
+        el.classList.toggle(
+          'opened',
+          Boolean(openedSessionId) && el.dataset.sessionId === openedSessionId,
+        );
+      });
+    };
+
+    const setOpenedSession = (sessionId) => {
+      openedSessionId = sessionId || '';
+      syncOpenedDom();
+    };
+
+    /** Interactive list chrome — not "blank". */
+    const isNavChrome = (el) =>
+      Boolean(
+        el &&
+          el.closest &&
+          el.closest(
+            '.session, .more, .action, .group-title, .pin-btn, .archive-btn',
+          ),
+      );
+
+    /** Drop keyboard .selected when pointer hits empty chrome. */
+    const clearKeyboardHighlightOnBlank = (target) => {
+      if (!paintSelection || !selectedNavId) return;
+      if (isNavChrome(target)) return;
+      clearNav();
     };
 
     const openSessionById = (sessionId, altKey) => {
       if (!sessionId) return;
+      setOpenedSession(sessionId);
       vscode.postMessage({
         type: 'openSession',
         sessionId,
         mode: altKey ? 'preview' : 'resume'
       });
-    };
-
-    const activateSelected = (altKey) => {
-      const el = findNavItem(selectedNavId);
-      if (!el) return;
-      if (el === newChatBtn || selectedNavId === 'action:newChat') {
-        vscode.postMessage({ type: 'newChat' });
-        return;
-      }
-      if (el.dataset.moreGroup) {
-        vscode.postMessage({ type: 'loadMore', groupId: el.dataset.moreGroup });
-        return;
-      }
-      if (el.dataset.sessionId) {
-        openSessionById(el.dataset.sessionId, altKey);
-      }
     };
 
     const hideTip = () => {
@@ -327,6 +333,7 @@ export const buildSessionsScript = ({
             if (row) patchSessionRow(row, session);
           });
         });
+        syncOpenedDom();
         return;
       }
 
@@ -382,9 +389,11 @@ export const buildSessionsScript = ({
       }).join('');
 
       root.scrollTop = restoreScrollTop;
+      syncOpenedDom();
       requestAnimationFrame(() => {
         root.scrollTop = restoreScrollTop;
         restoreNavAfterRender(keepSelectedId, keepPaint);
+        syncOpenedDom();
       });
     };
 
@@ -441,42 +450,15 @@ export const buildSessionsScript = ({
       if (session) {
         setSelectedNav(getNavId(session), false);
         openSessionById(session.dataset.sessionId, event.altKey);
+        return;
       }
+      clearKeyboardHighlightOnBlank(event.target);
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.target === searchInput) return;
+${sessionsKeyboardScript}
 
-      if (event.key === 'Escape') {
-        hideTip();
-        return;
-      }
-
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        hideTip();
-        moveSelection(event.key === 'ArrowDown' ? 1 : -1);
-        return;
-      }
-
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-
-      const archive = event.target.closest('[data-archive-id]');
-      if (archive) {
-        event.preventDefault();
-        vscode.postMessage({ type: 'toggleArchive', sessionId: archive.dataset.archiveId });
-        return;
-      }
-      const pin = event.target.closest('[data-pin-id]');
-      if (pin) {
-        event.preventDefault();
-        vscode.postMessage({ type: 'togglePin', sessionId: pin.dataset.pinId });
-        return;
-      }
-
-      if (!selectedNavId && !event.target.closest('.session, .more, .action')) return;
-      event.preventDefault();
-      activateSelected(event.altKey);
+    document.addEventListener('pointerover', (event) => {
+      clearKeyboardHighlightOnBlank(event.target);
     });
 
     document.addEventListener('mousedown', () => {
@@ -491,7 +473,8 @@ export const buildSessionsScript = ({
     });
 
     newChatBtn.addEventListener('click', () => {
-      setSelectedNav('action:newChat', false);
+      // Mouse click: fire new chat without painting .selected.
+      clearNav();
       vscode.postMessage({ type: 'newChat' });
     });
 

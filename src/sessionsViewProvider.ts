@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { formatRelativeTimeLocalized, getUiStrings } from "./i18n";
 import { fingerprintListPayload } from "./listPayload";
+import { getNewChatShortcutLabels } from "./newChatShortcut";
 import { groupSessions, SessionScanner } from "./sessionScanner";
 import type { ChatSession, SessionGroupId, SessionListPayload } from "./types";
 import { buildSessionsHtml } from "./webview/sessionsHtml";
@@ -383,6 +384,13 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     const nonce = String(Date.now());
     const strings = getUiStrings();
     const lang = vscode.env.language || "en";
-    return buildSessionsHtml({ nonce, lang, strings });
+    const shortcut = getNewChatShortcutLabels();
+    return buildSessionsHtml({
+      nonce,
+      lang,
+      strings,
+      newChatShortcut: shortcut.label,
+      newChatShortcutAria: shortcut.aria,
+    });
   }
 }

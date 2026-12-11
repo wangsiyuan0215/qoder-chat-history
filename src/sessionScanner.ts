@@ -348,8 +348,8 @@ export const groupSessions = (
     { id: "pinned", label: "Pinned", sessions: pinnedSessions },
     { id: "today", label: "Today", sessions: buckets.today.sort(sortByNewest) },
     { id: "yesterday", label: "Yesterday", sessions: buckets.yesterday.sort(sortByNewest) },
-    { id: "past7Days", label: "Past 7 Days", sessions: buckets.past7Days.sort(sortByNewest) },
-    { id: "past30Days", label: "Past 30 Days", sessions: buckets.past30Days.sort(sortByNewest) },
+    { id: "past7Days", label: "Last 7 Days", sessions: buckets.past7Days.sort(sortByNewest) },
+    { id: "past30Days", label: "Last 30 Days", sessions: buckets.past30Days.sort(sortByNewest) },
     { id: "older", label: "Older", sessions: buckets.older.sort(sortByNewest) },
     { id: "archived", label: "Archived", sessions: archivedSessions },
   ];
