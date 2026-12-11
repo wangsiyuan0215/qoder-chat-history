@@ -1,71 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 440" width="430" height="440">
+  <!--
+    Solid extruded hard shadow (no blur): stacked copies along BR diagonal.
+  -->
   <defs>
-    <!-- stacked shadows for depth: near hard + mid + far soft -->
-    <filter id="history-shadow" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">
-      <feFlood flood-color="#0A6B2E" flood-opacity="0.42" result="c1" />
-      <feComposite in="c1" in2="SourceAlpha" operator="in" result="s1a" />
-      <feOffset in="s1a" dx="0.35" dy="0.35" result="s1" />
-      <feFlood flood-color="#0E8A3C" flood-opacity="0.28" result="c2" />
-      <feComposite in="c2" in2="SourceAlpha" operator="in" result="s2a" />
-      <feOffset in="s2a" dx="0.9" dy="0.9" result="s2" />
-      <feFlood flood-color="#0E8A3C" flood-opacity="0.16" result="c3" />
-      <feComposite in="c3" in2="SourceAlpha" operator="in" result="s3a" />
-      <feGaussianBlur in="s3a" stdDeviation="0.35" result="s3b" />
-      <feOffset in="s3b" dx="1.5" dy="1.5" result="s3" />
-      <feMerge>
-        <feMergeNode in="s3" />
-        <feMergeNode in="s2" />
-        <feMergeNode in="s1" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-    <filter id="bubble-shadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-      <!-- outer drop -->
-      <feFlood flood-color="#0E8A3C" flood-opacity="0.16" result="oc" />
-      <feComposite in="oc" in2="SourceAlpha" operator="in" result="oa" />
-      <feOffset in="oa" dx="5" dy="5" result="outer" />
-      <!-- inset highlight: light from top-left → white rim -->
-      <feComponentTransfer in="SourceAlpha" result="inv">
-        <feFuncA type="table" tableValues="1 0" />
-      </feComponentTransfer>
-      <feGaussianBlur in="inv" stdDeviation="10" result="iBlur" />
-      <feOffset in="iBlur" dx="-6" dy="-7" result="iOff" />
-      <feFlood flood-color="#FFFFFF" flood-opacity="0.28" result="iFlood" />
-      <feComposite in="iFlood" in2="iOff" operator="in" result="iCol" />
-      <feComposite in="iCol" in2="SourceAlpha" operator="in" result="inset" />
-      <feMerge>
-        <feMergeNode in="outer" />
-        <feMergeNode in="SourceGraphic" />
-        <feMergeNode in="inset" />
-      </feMerge>
-    </filter>
-    <!-- Qoder greens: lighter bright → deeper shell -->
-    <linearGradient id="qoder-green" x1="64" y1="48" x2="192" y2="208" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4AE872" />
-      <stop offset="1" stop-color="#1FA344" />
-    </linearGradient>
+    <path id="qs-q" fill-rule="evenodd" d="
+      M 182,30
+      C 125,34 78,41 42,51
+      L 42,292
+      C 75,328 122,360 182,392
+      L 182,330
+      L 196,340
+      L 196,292
+      L 182,281
+      Z
+      M 88,73
+      L 136,66
+      L 136,202
+      L 182,238
+      L 182,281
+      L 113,226
+      L 113,284
+      L 136,302
+      L 136,331
+      C 116,317 100,302 88,288
+      Z" />
+    <path id="qs-s" d="
+      M 218,30
+      C 275,34 322,41 358,51
+      L 358,131
+      L 312,124
+      L 312,77
+      L 265,68
+      L 265,154
+      L 358,170
+      L 358,292
+      C 325,328 278,360 218,392
+      L 218,268
+      L 265,268
+      L 265,328
+      C 286,313 302,299 312,284
+      L 312,205
+      L 218,188
+      Z" />
+    <g id="qs">
+      <use href="#qs-q" />
+      <use href="#qs-s" />
+    </g>
   </defs>
-  <circle cx="128" cy="128" r="96" fill="url(#qoder-green)" filter="url(#bubble-shadow)" />
-  <g transform="translate(128 128) scale(8.7) translate(-13.175 -10.5)" filter="url(#history-shadow)" stroke="#FFFFFF"
-    stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <!-- rail broken at nodes so hollow wells don't show the stroke -->
-    <g fill="#FFFFFF" stroke="none">
-      <rect x="6.72" y="3.5" width="0.56" height="1.68" rx="0.14" />
-      <rect x="6.72" y="6.82" width="0.56" height="2.86" rx="0.14" />
-      <rect x="6.72" y="11.32" width="0.56" height="2.86" rx="0.14" />
-      <rect x="6.72" y="15.82" width="0.56" height="1.68" rx="0.14" />
-    </g>
-    <!-- vertical nodes: open rings; hollow shows circle behind -->
-    <g fill="none" stroke="#FFFFFF" stroke-width="0.5">
-      <circle cx="7" cy="6" r="1.05" />
-      <circle cx="7" cy="10.5" r="1.05" />
-      <circle cx="7" cy="15" r="1.05" />
-    </g>
-    <g fill="#FFFFFF" stroke="none">
-      <circle cx="10.8" cy="15" r="1.2" />
-      <circle cx="14" cy="15" r="1.2" />
-      <circle cx="17.2" cy="15" r="1.2" />
-    </g>
-    <path stroke-width="2.4" d="M10.8 6H19.2M10.8 10.5H16.8" />
+
+  <!-- extrusion body: dense steps = solid side face -->
+  <g fill="#063D1C">
+    <use href="#qs" transform="translate(18 18)" />
+    <use href="#qs" transform="translate(16 16)" />
+    <use href="#qs" transform="translate(14 14)" />
+    <use href="#qs" transform="translate(12 12)" />
+    <use href="#qs" transform="translate(10 10)" />
+    <use href="#qs" transform="translate(8 8)" />
+    <use href="#qs" transform="translate(6 6)" />
+    <use href="#qs" transform="translate(4 4)" />
+    <use href="#qs" transform="translate(2 2)" />
   </g>
+
+  <!-- face -->
+  <use href="#qs-q" fill="#1FA344" />
+  <use href="#qs-s" fill="#1FA344" />
 </svg>
