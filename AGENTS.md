@@ -188,7 +188,7 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 
 **Publish job steps (same VSIX for both targets):**
 
-1. `vsce package` → `qoder-sessions-<version>.vsix`
+1. `vsce package` → `qoder-sessions-<version>.vsix` (CI trims README **更新记录** to **at most 4 versions** for the Marketplace description; restores full README afterward)
 2. `gh release create v<version>` attach that VSIX; notes from README **更新记录** for this version (else `--generate-notes`)
 3. `vsce publish --packagePath <same.vsix> --oidc` → Marketplace
 
@@ -196,11 +196,13 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 
 **Release constraint (required before every publish):**
 
-1. **更新记录 / Marketplace / GitHub Release notes = plugin user-facing only.** Newest first: version + date. Under each version, group bullets as `#### Features` / `#### Bugfix` / `#### Improvements` (omit empty groups). GitHub Release body is copied from that section.
-2. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change.
-3. **Tooling-only changes do not get a version bump or Publish.** Ship them as normal commits on the current version. No Marketplace release, no GitHub Release, no `package.json` version bump, no **更新记录** section — unless the same commit also has user-facing plugin changes.
-4. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
-5. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
+1. **更新记录 / Marketplace / GitHub Release notes = plugin user-facing only.** Newest first: version + date. Under each version, group bullets as `#### Features` / `#### Bug Fixes` / `#### Improvements` (omit empty groups). GitHub Release body is copied from that section.
+2. **Marketplace description changelog cap:** packaged README shows at most **4** `###` version blocks under **更新记录** (newest first). Enforced by `scripts/trim-readme-changelog.mjs` in `publish.yml` before `vsce package` — effective from the **next** Publish after 1.3.20; do not republish 1.3.20 just for this. Repo `README.md` on git may keep older versions for history.
+3. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change.
+4. **Tooling-only changes do not get a version bump or Publish.** Ship them as normal commits on the current version. No Marketplace release, no GitHub Release, no `package.json` version bump, no **更新记录** section — unless the same commit also has user-facing plugin changes.
+5. If the product pitch itself changed (not just a bug fix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
+6. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
+
 
 ## Coding conventions for agents
 

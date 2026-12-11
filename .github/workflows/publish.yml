@@ -20,7 +20,12 @@ jobs:
         id: pkg
         run: |
           VER=$(node -p "require('./package.json').version")
+          # Marketplace description = packaged README; keep at most 4 更新记录 versions.
+          # Repo README on git may keep full history — trim only for this package step.
+          cp README.md README.md.full
+          node scripts/trim-readme-changelog.mjs README.md 4
           npx @vscode/vsce package --no-dependencies --skip-license
+          mv README.md.full README.md
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
           echo "vsix=qoder-sessions-${VER}.vsix" >> "$GITHUB_OUTPUT"
       - name: GitHub Release
