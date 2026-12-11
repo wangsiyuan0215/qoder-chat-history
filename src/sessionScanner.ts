@@ -4,6 +4,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { resolveFullSessionId } from "./sessionId";
 import { loadOfficialSessionTitles, resolveOfficialTitle } from "./sessionTitles";
+import { assignTimeBucket } from "./timeBuckets";
 import type { ChatSession, SessionGroup, SessionGroupId, SessionRunStatus } from "./types";
 
 const MAX_TITLE_LENGTH = 72;
@@ -292,10 +293,6 @@ const readSessionFromTranscript = (
   };
 };
 
-const startOfLocalDay = (date: Date): Date => {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-};
-
 export const formatRelativeTime = (date: Date, now = new Date()): string => {
   const diffMs = Math.max(0, now.getTime() - date.getTime());
   const minute = 60 * 1000;
@@ -320,12 +317,6 @@ export const groupSessions = (
   archivedIds: string[] = [],
   now = new Date()
 ): SessionGroup[] => {
-  const todayStart = startOfLocalDay(now);
-  const past7Start = new Date(todayStart);
-  past7Start.setDate(past7Start.getDate() - 6);
-  const past30Start = new Date(todayStart);
-  past30Start.setDate(past30Start.getDate() - 29);
-
   const byId = new Map(sessions.map((session) => [session.sessionId, session]));
   const pinnedSessions = pinnedIds
     .map((id) => byId.get(id))
@@ -338,6 +329,7 @@ export const groupSessions = (
 
   const buckets: Record<Exclude<SessionGroupId, "pinned" | "archived">, ChatSession[]> = {
     today: [],
+    yesterday: [],
     past7Days: [],
     past30Days: [],
     older: [],
@@ -347,19 +339,7 @@ export const groupSessions = (
     if (pinnedSet.has(session.sessionId) || archivedSet.has(session.sessionId)) {
       continue;
     }
-    if (session.timestamp >= todayStart) {
-      buckets.today.push(session);
-      continue;
-    }
-    if (session.timestamp >= past7Start) {
-      buckets.past7Days.push(session);
-      continue;
-    }
-    if (session.timestamp >= past30Start) {
-      buckets.past30Days.push(session);
-      continue;
-    }
-    buckets.older.push(session);
+    buckets[assignTimeBucket(session.timestamp, now)].push(session);
   }
 
   const sortByNewest = (a: ChatSession, b: ChatSession) => b.timestamp.getTime() - a.timestamp.getTime();
@@ -367,6 +347,7 @@ export const groupSessions = (
   const groups: SessionGroup[] = [
     { id: "pinned", label: "Pinned", sessions: pinnedSessions },
     { id: "today", label: "Today", sessions: buckets.today.sort(sortByNewest) },
+    { id: "yesterday", label: "Yesterday", sessions: buckets.yesterday.sort(sortByNewest) },
     { id: "past7Days", label: "Past 7 Days", sessions: buckets.past7Days.sort(sortByNewest) },
     { id: "past30Days", label: "Past 30 Days", sessions: buckets.past30Days.sort(sortByNewest) },
     { id: "older", label: "Older", sessions: buckets.older.sort(sortByNewest) },

@@ -53,6 +53,10 @@ export const activate = (context: vscode.ExtensionContext): void => {
   );
 
   const refreshAndUpdate = () => {
+    // Watch + focus/theme share this path; skip while the list is scrolling.
+    if (provider.isListScrolling) {
+      return;
+    }
     provider.refresh();
   };
 
@@ -185,7 +189,7 @@ export const activate = (context: vscode.ExtensionContext): void => {
     }
     const delay = !provider.isVisible ? 8_000 : provider.hasRunningSessions ? 800 : 2_500;
     pollTimer = setTimeout(() => {
-      if (provider.isVisible) {
+      if (provider.isVisible && !provider.isListScrolling) {
         refreshAndUpdate();
       }
       schedulePoll();

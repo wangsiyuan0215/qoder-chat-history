@@ -52,16 +52,22 @@ When many Qoder chats accumulate, the right Chat UI is hard to browse. Users nee
 
 ### Source map (`src/`)
 
-| File                      | Responsibility                                                              |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `extension.ts`            | Activate, register commands/webview, fs.watch + poll refresh, welcome tip   |
-| `sessionsViewProvider.ts` | Webview HTML/CSS/JS, list payload, pin/archive/search/scroll/collapse state |
-| `sessionScanner.ts`       | Discover transcripts, parse meta/title, infer `runStatus`, time grouping    |
-| `sessionOpener.ts`        | Resume / preview / continue-prompt clipboard                                |
-| `sessionTitles.ts`        | Read official tab titles from Qoder `local.db` via `sqlite3`                |
-| `sessionId.ts`            | Expand 8-char conversation-history prefix → full UUID                       |
-| `i18n.ts`                 | `vscode.l10n.t` UI strings + relative time                                  |
-| `types.ts`                | `ChatSession`, groups, webview list payload                                 |
+| File                        | Responsibility                                                               |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `extension.ts`              | Activate, register commands/webview, fs.watch + poll refresh, welcome tip    |
+| `sessionsViewProvider.ts`   | State, messages, pin/archive, fingerprint `postList`; assembles webview HTML |
+| `webview/sessionsHtml.ts`   | Webview document shell (CSP, chrome, css/script inject)                      |
+| `webview/sessionsCss.ts`    | Sidebar CSS (`--pane-pad-*`, single `#root` scrollport)                      |
+| `webview/sessionsScript.ts` | Inline webview JS (nav, render/patch, scrollActivity); **runtime** copies of structure/nav helpers |
+| `listPayload.ts`            | Host `fingerprintListPayload`; TS copies of structure/`chooseListRenderMode` for `src/__test__` demos only |
+| `src/__test__/`             | Assert demos + TS copies used only by demos (`navAnchor.ts`, `*.demo.ts`; excluded from `tsc` / VSIX) |
+| `timeBuckets.ts`            | Pure today/yesterday/7d/30d/older bucketing (no vscode)                      |
+| `sessionScanner.ts`         | Discover transcripts, parse meta/title, infer `runStatus`, uses timeBuckets  |
+| `sessionOpener.ts`          | Resume / preview / continue-prompt clipboard                                 |
+| `sessionTitles.ts`          | Read official tab titles from Qoder `local.db` via `sqlite3`                 |
+| `sessionId.ts`              | Expand 8-char conversation-history prefix → full UUID                        |
+| `i18n.ts`                   | `vscode.l10n.t` UI strings + relative time                                   |
+| `types.ts`                  | `ChatSession`, groups, webview list payload                                  |
 
 Compiled output: `out/` (gitignored). Package ships compiled JS via `vsce`.
 
@@ -92,9 +98,9 @@ Pin ↔ archive are mutually exclusive in `SessionsViewProvider`.
 
 ### Refresh model
 
-- `fs.watch` on project roots (+ `local.db` when present), debounced ~200ms
-- Visibility-aware poll: hidden 8s / idle 2.5s / has Running 800ms
-- Focus window / theme change → refresh
+- `fs.watch` on project roots (+ `local.db` when present), debounced ~200ms; **skipped while list scrolling** (same flag as poll)
+- Visibility-aware poll: hidden 8s / idle 2.5s / has Running 800ms; **paused while the list is scrolling** (`scrollActivity`), then one catch-up `refresh` ~200ms after scroll idle
+- Focus window / theme change → refresh (also skipped while scrolling)
 
 ### Open / resume contract (best-effort)
 
@@ -137,7 +143,7 @@ npm run watch            # tsc -watch
 npm run package          # vsce package --no-dependencies → *.vsix
 ```
 
-No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check (assert demo or one tiny test file) per project ponytail rules — don’t add a framework unless asked.
+No unit test harness yet. For non-trivial logic changes, leave the smallest runnable check under `src/__test__/` (`*.demo.ts`, assert-based) per project ponytail rules — don’t add a framework unless asked.
 
 ## Local debug (sync to Qoder CN IDE)
 
@@ -200,12 +206,13 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 
 - **Smallest correct diff.** No new deps, no abstractions, no drive-by refactors.
 - TypeScript `strict`; prefer `const` arrow functions; named exports where natural.
-- Keep the webview **self-contained** inside `sessionsViewProvider.ts` (`getHtml`) unless the user asks to split assets.
+- Keep the webview as plain inline HTML/CSS/JS under `src/webview/` (assembled by `buildSessionsHtml`); no React/bundler unless explicitly requested.
 - UI strings go through `vscode.l10n.t` / `getUiStrings()`; update `l10n/` + `package.nls*.json` together when adding user-visible text.
 - Prefer reading/writing through existing helpers (`SessionScanner`, `SessionOpener`, `resolveFullSessionId`) instead of duplicating filesystem/JSONL parsing.
 - Escape any transcript text before injecting into HTML (`escapeHtml` pattern already in the provider).
 - When changing resume behavior, extend the **attempt chain**; don’t assume a single command signature.
 - When changing run-status inference, consider flicker on focused vs unfocused sessions.
+- **Do not** reintroduce `Function#toString()` to share helpers with the webview. `listStructureKey` / `chooseListRenderMode` / `resolvePreservedNavId` live **inline in `webview/sessionsScript.ts`** (runtime source of truth). Matching TS lives in `listPayload.ts` (structure helpers) and `src/__test__/navAnchor.ts` — change the algorithm in **both** places (script first, then TS + demo).
 
 ## Boundaries — do not
 
@@ -223,7 +230,8 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 
 | Goal                                        | Touch                                     |
 | ------------------------------------------- | ----------------------------------------- |
-| List layout / pin / archive / keyboard      | `sessionsViewProvider.ts`                 |
+| List layout / pin / archive / keyboard      | `webview/sessionsCss.ts` + `sessionsScript.ts` (+ provider messages) |
+| List structure key / patch vs rebuild / nav caret | `webview/sessionsScript.ts` **and** `listPayload.ts` / `src/__test__/navAnchor.ts` + demos (keep in sync) |
 | Discover paths / title / runStatus / groups | `sessionScanner.ts`                       |
 | Resume / preview / continue prompt          | `sessionOpener.ts`                        |
 | Official titles                             | `sessionTitles.ts`                        |
@@ -239,3 +247,6 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 - Status is inferred, not live from the chat engine.
 - Title DB needs local `sqlite3` CLI; silently falls back if missing/locked.
 - macOS-oriented `local.db` / Application Support paths; Linux/Windows Qoder layouts may need path ports later.
+- List scrollport is **`#root` only** (`html, body { overflow: hidden; max-height: 100% }`; `#root { flex: 1 1 0; min-height: 0; overflow-y: auto }`; New Chat + always-visible search input stay outside `#root`). Keep horizontal padding on `#root` so row hover does not flush into the scrollbar; style `#root` scrollbar thin + transparent track (VS Code slider tokens). Do not let the document scroll again — that yields dual scrollbars.
+- Poll/`postList`: skip when `fingerprintListPayload` matches (ignores `scrollTop`). Webview patches rows in place when `listStructureKey` is unchanged; full HTML rebuild only on structure/empty changes. On full rebuild, restore **`#root.scrollTop` live** when a list is already mounted. New sessions appear as normal list inserts — no flash / scroll-into-view.
+- Webview helpers are **not** injected via `.toString()`: runtime JS is duplicated in `sessionsScript.ts`; TS modules + demos can drift if only one side is edited. Upgrade path: host sends `structureKey` in the list payload, or a plain shared `.js` read as text — until then, always edit both.

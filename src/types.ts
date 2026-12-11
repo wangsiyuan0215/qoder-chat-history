@@ -1,4 +1,11 @@
-export type SessionGroupId = "pinned" | "today" | "past7Days" | "past30Days" | "older" | "archived";
+export type SessionGroupId =
+  | "pinned"
+  | "today"
+  | "yesterday"
+  | "past7Days"
+  | "past30Days"
+  | "older"
+  | "archived";
 
 export type SessionRunStatus = "running" | "done";
 
@@ -22,7 +29,6 @@ export interface SessionGroup {
 
 export interface SessionListPayload {
   query: string;
-  highlightSessionId?: string;
   scrollTop?: number;
   strings: {
     empty: string;

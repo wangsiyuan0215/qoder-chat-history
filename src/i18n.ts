@@ -33,6 +33,7 @@ export const getUiStrings = (): UiStrings => ({
   groups: {
     pinned: vscode.l10n.t("Pinned"),
     today: vscode.l10n.t("Today"),
+    yesterday: vscode.l10n.t("Yesterday"),
     past7Days: vscode.l10n.t("Past 7 Days"),
     past30Days: vscode.l10n.t("Past 30 Days"),
     older: vscode.l10n.t("Older"),

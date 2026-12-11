@@ -13,5 +13,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "out", "src/**/*.demo.ts"]
+  "exclude": ["node_modules", "out", "src/__test__"]
 }
