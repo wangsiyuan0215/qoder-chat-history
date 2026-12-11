@@ -26,12 +26,27 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.pkg.outputs.version }}
+          VSIX: ${{ steps.pkg.outputs.vsix }}
         run: |
-          gh release create "v${{ steps.pkg.outputs.version }}" \
-            "${{ steps.pkg.outputs.vsix }}" \
-            --title "v${{ steps.pkg.outputs.version }}" \
-            --generate-notes \
-            --target "${{ github.sha }}"
+          # Prefer README 更新记录 (plugin-facing); fall back to generated commit notes.
+          NOTES_FILE=$(mktemp)
+          awk -v ver="$VER" '
+            $0 ~ "^### " ver " " { keep=1; next }
+            keep && /^### / { exit }
+            keep { print }
+          ' README.md > "$NOTES_FILE"
+          if [ -s "$NOTES_FILE" ]; then
+            gh release create "v${VER}" "${VSIX}" \
+              --title "v${VER}" \
+              --notes-file "$NOTES_FILE" \
+              --target "${{ github.sha }}"
+          else
+            gh release create "v${VER}" "${VSIX}" \
+              --title "v${VER}" \
+              --generate-notes \
+              --target "${{ github.sha }}"
+          fi
       - name: Marketplace publish
         run: |
           npx @vscode/vsce publish \

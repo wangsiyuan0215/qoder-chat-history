@@ -182,7 +182,7 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 **Publish job steps (same VSIX for both targets):**
 
 1. `vsce package` → `qoder-chat-history-<version>.vsix`
-2. `gh release create v<version>` and attach that VSIX
+2. `gh release create v<version>` attach that VSIX; notes from README **更新记录** for this version (else `--generate-notes`)
 3. `vsce publish --packagePath <same.vsix> --oidc` → Marketplace
 
 Typical release: bump `package.json` version → (if user-facing) update README **更新记录** → commit/push → run **Publish** workflow.
