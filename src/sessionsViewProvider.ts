@@ -760,6 +760,8 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     let scrollTimer;
     let selectedNavId = '';
     let restoreScrollTop = 0;
+    // Mouse "More" should not leave a keyboard anchor; next list paint drops selection.
+    let resetNavOnNextList = false;
     const newChatBtn = document.getElementById('newChatBtn');
     const searchBtn = document.getElementById('searchBtn');
     let ui = {
@@ -882,7 +884,8 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     };
 
     const render = (payload) => {
-      const keepSelectedId = selectedNavId;
+      const keepSelectedId = resetNavOnNextList ? '' : selectedNavId;
+      resetNavOnNextList = false;
       hideTip();
       if (payload.strings) {
         ui = payload.strings;
@@ -1019,11 +1022,21 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       hideTip();
     }, true);
 
+    root.addEventListener('mousedown', (event) => {
+      const more = event.target.closest('[data-more-group]');
+      if (!more || event.button !== 0) return;
+      // Prevent focus + clear nav so Arrow keys restart from virgin state after load.
+      event.preventDefault();
+      resetNavOnNextList = true;
+      setSelectedNav('', false);
+    }, true);
+
     root.addEventListener('click', (event) => {
       hideTip();
       const more = event.target.closest('[data-more-group]');
       if (more) {
-        setSelectedNav(getNavId(more), false);
+        resetNavOnNextList = true;
+        setSelectedNav('', false);
         vscode.postMessage({ type: 'loadMore', groupId: more.dataset.moreGroup });
         return;
       }
