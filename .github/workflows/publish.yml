@@ -31,10 +31,16 @@ jobs:
         run: |
           # Prefer README 更新记录 (plugin-facing); fall back to generated commit notes.
           NOTES_FILE=$(mktemp)
+          # Copy version section; promote #### Features|Bugfix|优化 → ## for Release UI.
           awk -v ver="$VER" '
             $0 ~ "^### " ver " " { keep=1; next }
             keep && /^### / { exit }
-            keep { print }
+            keep {
+              if ($0 ~ /^#### (Features|Bugfix|优化)$/) {
+                sub(/^#### /, "## ")
+              }
+              print
+            }
           ' README.md > "$NOTES_FILE"
           if [ -s "$NOTES_FILE" ]; then
             gh release create "v${VER}" "${VSIX}" \
