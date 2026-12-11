@@ -190,9 +190,10 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 **Release constraint (required before every publish):**
 
 1. **更新记录 / Marketplace / GitHub Release notes = plugin user-facing only.** Newest first: version + date. Under each version, group bullets as `#### Features` / `#### Bugfix` / `#### Improvements` (omit empty groups). GitHub Release body is copied from that section.
-2. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change. Tooling-only version bumps need **no** new **更新记录** section.
-3. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
-4. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
+2. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change.
+3. **Tooling-only changes do not get a version bump or Publish.** Ship them as normal commits on the current version. No Marketplace release, no GitHub Release, no `package.json` version bump, no **更新记录** section — unless the same commit also has user-facing plugin changes.
+4. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
+5. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
 
 ## Coding conventions for agents
 
@@ -214,6 +215,7 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 - Do not “fix” missing resume by inventing undocumented Qoder RPCs; fall back to preview + continue prompt.
 - Do not treat Running/Done as authoritative product status in copy or docs.
 - Do not put CI / AGENTS / publish-workflow / non-UX changes into `README.md` **更新记录** (see Publish section).
+- Do not bump `package.json` version or run **Publish** for tooling-only commits (see Publish section).
 - Do not publish a Marketplace release that has user-facing changes without updating `README.md` **更新记录** for that version (see Publish section).
 
 ## Quick change recipes
