@@ -173,18 +173,25 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 
 - Workflow: `.github/workflows/publish.yml` (filename is part of the Trusted Publishing policy — **do not rename** without updating Marketplace)
 - Trigger: manual `workflow_dispatch` only (`gh workflow run publish.yml` or Actions UI)
-- Job needs `permissions: id-token: write` (+ `contents: read`); publishes with `npx @vscode/vsce publish --no-dependencies --skip-license --oidc`
+- Job needs `permissions: id-token: write` + `contents: write` (GitHub Release)
 - Requires `@vscode/vsce` **^4.1** (OIDC support)
 - Trusted Publishing policy (publisher `siyuanwang`): owner `wangsiyuan0215`, repo `qoder-chat-history`, workflow `publish.yml`, Environment empty
 - Manage: https://marketplace.visualstudio.com/manage/publishers/siyuanwang → Trusted Publishing
 
-Typical release: update release notes / description → bump `package.json` version → commit/push → run **Publish** workflow.
+**Publish job steps (same VSIX for both targets):**
+
+1. `vsce package` → `qoder-chat-history-<version>.vsix`
+2. `gh release create v<version>` and attach that VSIX
+3. `vsce publish --packagePath <same.vsix> --oidc` → Marketplace
+
+Typical release: bump `package.json` version → (if user-facing) update README **更新记录** → commit/push → run **Publish** workflow.
 
 **Release constraint (required before every publish):**
 
-1. Record what this version changes in `README.md` under **更新记录** (newest first: version + date + short bullets). Marketplace listing uses the README — leave it empty or stale for a release is not allowed.
-2. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together.
-3. Do not bump version / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
+1. **更新记录 / Marketplace description = plugin user-facing only.** Record behavior users see in the extension (UI, commands, session logic, i18n copy users read). Newest first: version + date + short bullets.
+2. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change. Tooling-only version bumps need **no** new **更新记录** section.
+3. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
+4. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
 
 ## Coding conventions for agents
 
@@ -205,7 +212,8 @@ Typical release: update release notes / description → bump `package.json` vers
 - Do not add Node UI frameworks, bundlers, or React for the sidebar unless explicitly requested — current UI is inline webview HTML.
 - Do not “fix” missing resume by inventing undocumented Qoder RPCs; fall back to preview + continue prompt.
 - Do not treat Running/Done as authoritative product status in copy or docs.
-- Do not publish a Marketplace release without updating `README.md` **更新记录** for that version (see Publish section).
+- Do not put CI / AGENTS / publish-workflow / non-UX changes into `README.md` **更新记录** (see Publish section).
+- Do not publish a Marketplace release that has user-facing changes without updating `README.md` **更新记录** for that version (see Publish section).
 
 ## Quick change recipes
 
