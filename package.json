@@ -1,5 +1,5 @@
 {
-  "name": "qoder-chat-history",
+  "name": "qoder-sessions",
   "displayName": "%qoderChatHistory.displayName%",
   "description": "%qoderChatHistory.description%",
   "version": "1.3.18",
@@ -70,14 +70,14 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "qoder-chat-history",
+          "id": "qoder-sessions",
           "title": "%qoderChatHistory.viewsContainer.title%",
           "icon": "$(history)"
         }
       ]
     },
     "views": {
-      "qoder-chat-history": [
+      "qoder-sessions": [
         {
           "type": "webview",
           "id": "qoderChatHistory.sessions",

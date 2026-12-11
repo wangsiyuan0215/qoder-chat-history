@@ -1,13 +1,13 @@
 {
-  "qoderChatHistory.displayName": "История чатов Qoder",
+  "qoderChatHistory.displayName": "Сессии Qoder",
   "qoderChatHistory.description": "Просматривайте, ищите, закрепляйте и вновь открывайте локальные сеансы ИИ-чата в Qoder CN IDE. Временная шкала слева от редактора—приватно, офлайн и удобно продолжать.",
-  "qoderChatHistory.command.toggle.title": "История чатов: Переключить боковую панель",
-  "qoderChatHistory.command.newChat.title": "История чатов: Новый чат",
-  "qoderChatHistory.command.refresh.title": "История чатов: Обновить",
-  "qoderChatHistory.command.search.title": "История чатов: Поиск",
-  "qoderChatHistory.command.clearSearch.title": "История чатов: Очистить поиск",
-  "qoderChatHistory.command.openSession.title": "История чатов: Открыть сеанс",
-  "qoderChatHistory.command.revealTranscript.title": "История чатов: Показать транскрипт",
-  "qoderChatHistory.command.copyContinuePrompt.title": "История чатов: Копировать продолжение",
-  "qoderChatHistory.viewsContainer.title": "История чатов"
+  "qoderChatHistory.command.toggle.title": "Сессии: Переключить боковую панель",
+  "qoderChatHistory.command.newChat.title": "Сессии: Новый чат",
+  "qoderChatHistory.command.refresh.title": "Сессии: Обновить",
+  "qoderChatHistory.command.search.title": "Сессии: Поиск",
+  "qoderChatHistory.command.clearSearch.title": "Сессии: Очистить поиск",
+  "qoderChatHistory.command.openSession.title": "Сессии: Открыть сеанс",
+  "qoderChatHistory.command.revealTranscript.title": "Сессии: Показать транскрипт",
+  "qoderChatHistory.command.copyContinuePrompt.title": "Сессии: Копировать продолжение",
+  "qoderChatHistory.viewsContainer.title": "Сессии"
 }

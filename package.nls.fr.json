@@ -1,13 +1,13 @@
 {
-  "qoderChatHistory.displayName": "Historique des chats Qoder",
+  "qoderChatHistory.displayName": "Sessions Qoder",
   "qoderChatHistory.description": "Parcourir, rechercher, épingler et rouvrir les sessions de chat IA locales dans Qoder CN IDE. Une chronologie à gauche de l’éditeur—privée, hors ligne et facile à reprendre.",
-  "qoderChatHistory.command.toggle.title": "Historique des chats : Afficher/masquer la barre latérale",
-  "qoderChatHistory.command.newChat.title": "Historique des chats : Nouveau chat",
-  "qoderChatHistory.command.refresh.title": "Historique des chats : Actualiser",
-  "qoderChatHistory.command.search.title": "Historique des chats : Rechercher",
-  "qoderChatHistory.command.clearSearch.title": "Historique des chats : Effacer la recherche",
-  "qoderChatHistory.command.openSession.title": "Historique des chats : Ouvrir la session",
-  "qoderChatHistory.command.revealTranscript.title": "Historique des chats : Afficher la transcription",
-  "qoderChatHistory.command.copyContinuePrompt.title": "Historique des chats : Copier l’invite de suite",
-  "qoderChatHistory.viewsContainer.title": "Historique des chats"
+  "qoderChatHistory.command.toggle.title": "Sessions : Afficher/masquer la barre latérale",
+  "qoderChatHistory.command.newChat.title": "Sessions : Nouveau chat",
+  "qoderChatHistory.command.refresh.title": "Sessions : Actualiser",
+  "qoderChatHistory.command.search.title": "Sessions : Rechercher",
+  "qoderChatHistory.command.clearSearch.title": "Sessions : Effacer la recherche",
+  "qoderChatHistory.command.openSession.title": "Sessions : Ouvrir la session",
+  "qoderChatHistory.command.revealTranscript.title": "Sessions : Afficher la transcription",
+  "qoderChatHistory.command.copyContinuePrompt.title": "Sessions : Copier l’invite de suite",
+  "qoderChatHistory.viewsContainer.title": "Sessions"
 }

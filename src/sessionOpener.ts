@@ -200,7 +200,7 @@ export class SessionOpener {
   private async openPreview(session: ChatSession): Promise<void> {
     const markdown = buildTranscriptMarkdown(session);
     const fileName = `qoder-chat-${session.sessionId.slice(0, 8)}.md`;
-    const tempDir = path.join(os.tmpdir(), "qoder-chat-history");
+    const tempDir = path.join(os.tmpdir(), "qoder-sessions");
     fs.mkdirSync(tempDir, { recursive: true });
     const tempPath = path.join(tempDir, fileName);
     fs.writeFileSync(tempPath, markdown, "utf8");

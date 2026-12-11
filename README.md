@@ -1,8 +1,8 @@
-# Qoder 聊天历史
+# Qoder 会话
 
 在 **Qoder CN IDE** 左侧快速找到、整理并打开你的 AI 聊天记录。
 
-原生 Chat 在右侧，会话一多就难翻。本扩展把本地聊天历史整理成左侧时间线：可搜索、可置顶、可归档，一点即可回到对话。
+原生 Chat 在右侧，会话一多就难翻。本扩展把本地会话整理成左侧时间线：可搜索、可置顶、可归档，一点即可回到对话。
 
 数据只读本机，不上传、不联网。
 
@@ -10,11 +10,11 @@
 
 ## 界面预览
 
-### 左侧聊天历史时间线
+### 左侧会话时间线
 
 按「过去 7 天 / 过去 30 天 / 更早」分组浏览全部会话，支持搜索与新建对话。
 
-![左侧聊天历史时间线](https://raw.githubusercontent.com/wangsiyuan0215/qoder-chat-history/main/media/screenshots/01-sidebar-timeline.png)
+![左侧会话时间线](https://raw.githubusercontent.com/wangsiyuan0215/qoder-chat-history/main/media/screenshots/01-sidebar-timeline.png)
 
 ### 从 Activity Bar 一键打开
 
@@ -87,6 +87,10 @@
 每条版本说明按需使用 **Features** / **Bugfix** / **Improvements** 分组（无内容的分组省略）。
 
 ### 1.3.18 — 2026-12-11
+
+#### Features
+
+- 扩展更名为 **Qoder 会话**（Qoder Sessions）；扩展 ID 为 `siyuanwang.qoder-sessions`。
 
 #### Bugfix
 

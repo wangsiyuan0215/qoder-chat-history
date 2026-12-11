@@ -22,7 +22,7 @@ jobs:
           VER=$(node -p "require('./package.json').version")
           npx @vscode/vsce package --no-dependencies --skip-license
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
-          echo "vsix=qoder-chat-history-${VER}.vsix" >> "$GITHUB_OUTPUT"
+          echo "vsix=qoder-sessions-${VER}.vsix" >> "$GITHUB_OUTPUT"
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

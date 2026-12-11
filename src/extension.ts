@@ -6,7 +6,7 @@ import { getOfficialTitleWatchPath } from "./sessionTitles";
 import { SessionsViewProvider } from "./sessionsViewProvider";
 import type { ChatSession } from "./types";
 
-const SIDEBAR_VIEW_COMMAND = "workbench.view.extension.qoder-chat-history";
+const SIDEBAR_VIEW_COMMAND = "workbench.view.extension.qoder-sessions";
 
 const createNewChat = async (): Promise<void> => {
   const attempts = [
@@ -88,7 +88,7 @@ export const activate = (context: vscode.ExtensionContext): void => {
     }),
     vscode.commands.registerCommand("qoderChatHistory.search", async () => {
       const value = await vscode.window.showInputBox({
-        title: vscode.l10n.t("Search Chat History"),
+        title: vscode.l10n.t("Search Sessions"),
         prompt: vscode.l10n.t("Filter by title, project, or session id"),
         value: provider.getSearchQuery(),
         placeHolder: vscode.l10n.t("e.g. promax, alias_miss_log"),
@@ -219,7 +219,7 @@ export const activate = (context: vscode.ExtensionContext): void => {
     void vscode.window
       .showInformationMessage(
         vscode.l10n.t(
-          "Chat History shows Running/Done status (inferred) and supports New Chat from the left sidebar."
+          "Qoder Sessions shows Running/Done status (inferred) and supports New Chat from the left sidebar."
         ),
         vscode.l10n.t("Open Now")
       )

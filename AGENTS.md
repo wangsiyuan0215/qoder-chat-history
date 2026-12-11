@@ -1,4 +1,4 @@
-# AGENTS.md — Qoder Chat History
+# AGENTS.md — Qoder Sessions
 
 Agent-facing context for this repo. Human-oriented docs live in `README.md`.
 
@@ -8,10 +8,10 @@ Local VS Code / Qoder CN IDE extension that puts a **Cursor-like chat session li
 
 Qoder’s native AI Chat lives in the **right Secondary Side Bar**. This extension does not replace it; it adds a left-side history browser so users can find, pin, archive, preview, and (best-effort) resume local sessions.
 
-- **Product name:** Qoder Chat History (`qoder-chat-history`)
+- **Product name:** Qoder Sessions (`qoder-sessions`; extension id `siyuanwang.qoder-sessions`)
 - **Publisher:** `siyuanwang`
 - **Current version:** see `package.json` (do not hardcode here)
-- **Git:** https://github.com/wangsiyuan0215/qoder-chat-history
+- **Git:** https://github.com/wangsiyuan0215/qoder-chat-history (repo folder/name kept; do not rename)
 - **VS Marketplace (manage):** https://marketplace.visualstudio.com/manage/publishers/siyuanwang
 - **Runtime:** VS Code Extension API `^1.85.0`, TypeScript → CommonJS (`out/extension.js`)
 - **Target IDE:** Qoder CN IDE (VS Code fork). Also loads in stock VS Code, but resume/new-chat depend on Qoder-internal commands.
@@ -102,7 +102,7 @@ Resume tries Qoder-internal commands in order, then falls back to temp markdown 
 
 1. `aicoding.chat.history(fullId, sessionType, title)`
 2. shorter arities / prefix id variants
-3. Preview temp file under `/tmp/qoder-chat-history/`
+3. Preview temp file under `/tmp/qoder-sessions/`
 4. Offer “Copy Continue Prompt”
 
 New chat tries: `aicoding.chat.newChat` → `aicoding.chat.new` → `workbench.action.chat.newChat`.
@@ -121,7 +121,7 @@ Focused session uses longer hold/wait so mid-stream polls don’t flicker.
 
 ## Commands / UX surface
 
-- View: Activity Bar container `qoder-chat-history` → webview `qoderChatHistory.sessions`
+- View: Activity Bar container `qoder-sessions` → webview `qoderChatHistory.sessions`
 - Toggle: `qoderChatHistory.toggle` (`Cmd/Ctrl+Shift+H`)
 - Also: `newChat`, `refresh`, `search`, `clearSearch`, `openSession`, `revealTranscript`, `copyContinuePrompt`
 - Activation: `onStartupFinished`
@@ -149,12 +149,12 @@ QODER="/Applications/Qoder CN IDE.app/Contents/Resources/app/bin/code"
 
 **After any code change that affects the running extension** (UI, logic, i18n, manifest), agents must package and sync end-to-end — do not wait for the user to say 同步, and do not only compile and stop:
 
-1. `npm run package` (runs `compile` via prepublish) → `qoder-chat-history-<version>.vsix`
+1. `npm run package` (runs `compile` via prepublish) → `qoder-sessions-<version>.vsix`
 2. Install into **both** profiles used locally:
-   ```bash
-   "$QODER" --install-extension "./qoder-chat-history-<version>.vsix" --force --profile Default
-   "$QODER" --install-extension "./qoder-chat-history-<version>.vsix" --force --profile siyuan-profile
-   ```
+ ```bash
+ "$QODER" --install-extension "./qoder-sessions-<version>.vsix" --force --profile Default
+ "$QODER" --install-extension "./qoder-sessions-<version>.vsix" --force --profile siyuan-profile
+ ```
 3. Remind once to **Developer: Reload Window** if the user still needs a reload for the change to show.
 
 Rules:
@@ -163,8 +163,9 @@ Rules:
 - Docs-only edits (`AGENTS.md`, comments) do not require sync unless the user asks.
 - If the user says **升版后再同步**: bump `package.json` `version`, append **更新记录** in `README.md` (newest first), then package + install both profiles. Do not Marketplace-publish unless asked.
 - If the user names specific profiles, install only those; otherwise always cover `Default` + `siyuan-profile`.
-- Verify with `"$QODER" --list-extensions --show-versions --profile <name>` and expect `siyuanwang.qoder-chat-history@<version>`.
+- Verify with `"$QODER" --list-extensions --show-versions --profile <name>` and expect `siyuanwang.qoder-sessions@<version>`.
 - Do not leave stale older `*.vsix` as the install target — pin the path to the version just packaged.
+- After an extension-id rename, uninstall the previous id (`siyuanwang.qoder-chat-history`) from both profiles so Activity Bar does not show two entries.
 - Webview-only tweaks still need a reload after install; `npm run watch` alone does not update an already-installed VSIX.
 
 ## Publish (GitHub Actions + Marketplace Trusted Publishing)
@@ -181,7 +182,7 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 
 **Publish job steps (same VSIX for both targets):**
 
-1. `vsce package` → `qoder-chat-history-<version>.vsix`
+1. `vsce package` → `qoder-sessions-<version>.vsix`
 2. `gh release create v<version>` attach that VSIX; notes from README **更新记录** for this version (else `--generate-notes`)
 3. `vsce publish --packagePath <same.vsix> --oidc` → Marketplace
 
