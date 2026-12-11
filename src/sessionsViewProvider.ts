@@ -432,7 +432,13 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       display: flex;
       flex-direction: column;
       gap: 0;
-      margin: 0 0 6px;
+      margin: 0;
+    }
+    #root {
+      margin-top: 14px;
+    }
+    .search-wrap.open + #root {
+      margin-top: 0;
     }
     .action {
       display: flex;
@@ -473,18 +479,52 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     }
     .search-wrap {
       display: none;
-      margin: 0 4px 8px;
+      position: relative;
+      margin: 2px 4px 22px;
     }
     .search-wrap.open { display: block; }
     .search-wrap input {
       width: 100%;
-      padding: 6px 8px;
+      padding: 6px 28px 6px 8px;
       border-radius: 6px;
       border: 1px solid var(--vscode-input-border, rgba(127,127,127,.35));
       background: var(--vscode-input-background);
       color: var(--vscode-input-foreground);
       outline: none;
       font: inherit;
+    }
+    .search-wrap input::-webkit-search-cancel-button,
+    .search-wrap input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--icon);
+      cursor: pointer;
+    }
+    .search-clear[hidden] { display: none; }
+    .search-clear:hover { background: var(--hover); color: var(--fg); }
+    .search-clear svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
     }
     .group { margin-bottom: 4px; }
     .group-title {
@@ -733,7 +773,7 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       </span>
       <span>${escapeHtml(strings.newChat)}</span>
     </button>
-    <button class="action" id="searchBtn" type="button" tabindex="-1" data-nav-id="action:search">
+    <button class="action" id="searchBtn" type="button" tabindex="-1" data-nav-id="action:search" aria-pressed="false">
       <span class="action-icon" aria-hidden="true">
         <svg viewBox="0 0 14 14"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.417 1.75a4.667 4.667 0 1 0 2.98 8.254l2.3 2.3a.583.583 0 0 0 .824-.824l-2.3-2.3A4.667 4.667 0 0 0 6.417 1.75Zm-3.5 4.667a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0Z"/></svg>
       </span>
@@ -742,6 +782,9 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
   </div>
   <div class="search-wrap" id="searchWrap">
     <input id="searchInput" type="search" placeholder="${escapeHtml(strings.searchPlaceholder)}" />
+    <button class="search-clear" id="searchClear" type="button" hidden aria-label="${escapeHtml(strings.clearSearch)}" title="${escapeHtml(strings.clearSearch)}">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>
+    </button>
   </div>
   <div id="root"><div class="empty">${escapeHtml(strings.loading)}</div></div>
   <div id="tip" class="tip" hidden></div>
@@ -751,6 +794,7 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     const tip = document.getElementById('tip');
     const searchWrap = document.getElementById('searchWrap');
     const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
     const sessionItemSvg = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.25"/></svg>';
     const loadingSvg = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.167a.583.583 0 0 1 .583.583V3.5a.583.583 0 1 1-1.166 0V1.75A.583.583 0 0 1 7 1.167Zm0 8.75a.583.583 0 0 1 .583.583v1.75a.583.583 0 1 1-1.166 0V10.5A.583.583 0 0 1 7 9.917ZM12.833 7a.583.583 0 0 1-.583.583H10.5a.583.583 0 1 1 0-1.166h1.75a.583.583 0 0 1 .583.583Zm-8.75 0a.583.583 0 0 1-.583.583H1.75a.583.583 0 1 1 0-1.166H3.5A.583.583 0 0 1 4.083 7Zm7.042 4.125a.583.583 0 0 1-.825 0L9.063 9.887a.583.583 0 0 1 .824-.824l1.238 1.236a.583.583 0 0 1 0 .826ZM4.937 4.937a.583.583 0 0 1-.825 0L2.877 3.701a.583.583 0 0 1 .825-.826l1.236 1.237a.583.583 0 0 1 0 .825Zm-2.061 6.188a.583.583 0 0 1 0-.825l1.237-1.237a.583.583 0 1 1 .825.824L3.7 11.125a.583.583 0 0 1-.825 0Zm6.187-6.188a.583.583 0 0 1 0-.825l1.236-1.237a.584.584 0 0 1 .826.825L9.887 4.937a.583.583 0 0 1-.824 0Z"/></svg>';
     const pinSvg = '<svg viewBox="64 64 896 896" aria-hidden="true"><path d="M878.3 392.1L631.9 145.7c-6.5-6.5-15-9.7-23.5-9.7s-17 3.2-23.5 9.7L423.8 306.9c-12.2-1.4-24.5-2-36.8-2-73.2 0-146.4 24.1-206.5 72.3a33.23 33.23 0 00-2.7 49.4l181.7 181.7-215.4 215.2a15.8 15.8 0 00-4.6 9.8l-3.4 37.2c-.9 9.4 6.6 17.4 15.9 17.4.5 0 1 0 1.5-.1l37.2-3.4c3.7-.3 7.2-2 9.8-4.6l215.4-215.4 181.7 181.7c6.5 6.5 15 9.7 23.5 9.7 9.7 0 19.3-4.2 25.9-12.4 56.3-70.3 79.7-158.3 70.2-243.4l161.1-161.1c12.9-12.8 12.9-33.8 0-46.8zM666.2 549.3l-24.5 24.5 3.8 34.4a259.92 259.92 0 01-30.4 153.9L262 408.8c12.9-7.1 26.3-13.1 40.3-17.9 27.2-9.4 55.7-14.1 84.7-14.1 9.6 0 19.3.5 28.9 1.6l34.4 3.8 24.5-24.5L608.5 224 800 415.5 666.2 549.3z"/></svg>';
@@ -799,10 +843,38 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       return items;
     };
 
+    const syncSearchBtn = (open) => {
+      if (!searchBtn) return;
+      searchBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    };
+
+    const syncSearchClear = () => {
+      if (!searchClear) return;
+      searchClear.hidden = !searchInput.value;
+    };
+
     const openSearch = () => {
       searchWrap.classList.add('open');
+      syncSearchBtn(true);
+      syncSearchClear();
       searchInput.focus();
       searchInput.select();
+    };
+
+    const closeSearch = () => {
+      searchInput.value = '';
+      searchWrap.classList.remove('open');
+      syncSearchBtn(false);
+      syncSearchClear();
+      vscode.postMessage({ type: 'search', query: '' });
+    };
+
+    const toggleSearch = () => {
+      if (searchWrap.classList.contains('open')) {
+        closeSearch();
+        return;
+      }
+      openSearch();
     };
 
     const findNavItem = (navId) => getNavItems().find((el) => getNavId(el) === navId);
@@ -884,7 +956,7 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
         return;
       }
       if (el === searchBtn || selectedNavId === 'action:search') {
-        openSearch();
+        toggleSearch();
         return;
       }
       if (el.dataset.moreGroup) {
@@ -934,7 +1006,11 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       if (payload.query) {
         searchWrap.classList.add('open');
         searchInput.value = payload.query;
+        syncSearchBtn(true);
+      } else if (!searchWrap.classList.contains('open')) {
+        syncSearchBtn(false);
       }
+      syncSearchClear();
 
       if (!payload.groups || payload.groups.length === 0) {
         root.innerHTML = '<div class="empty">' + escapeHtml(payload.query ? ui.emptySearch : ui.empty) + '</div>';
@@ -1152,22 +1228,28 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     });
 
     searchBtn.addEventListener('click', () => {
-      setSelectedNav('action:search', false);
-      openSearch();
+      setNavCaret('action:search');
+      toggleSearch();
     });
 
     searchInput.addEventListener('input', () => {
+      syncSearchClear();
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         vscode.postMessage({ type: 'search', query: searchInput.value });
       }, 160);
     });
 
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      syncSearchClear();
+      vscode.postMessage({ type: 'search', query: '' });
+      searchInput.focus();
+    });
+
     searchInput.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        searchInput.value = '';
-        searchWrap.classList.remove('open');
-        vscode.postMessage({ type: 'search', query: '' });
+        closeSearch();
       }
     });
 

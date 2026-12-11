@@ -5,6 +5,7 @@ export interface UiStrings {
   newChat: string;
   search: string;
   searchPlaceholder: string;
+  clearSearch: string;
   loading: string;
   empty: string;
   emptySearch: string;
@@ -20,6 +21,7 @@ export const getUiStrings = (): UiStrings => ({
   newChat: vscode.l10n.t("New Chat"),
   search: vscode.l10n.t("Search"),
   searchPlaceholder: vscode.l10n.t("Search sessions"),
+  clearSearch: vscode.l10n.t("Clear search"),
   loading: vscode.l10n.t("Loading…"),
   empty: vscode.l10n.t("No chat sessions found yet."),
   emptySearch: vscode.l10n.t("No sessions match the current search."),
