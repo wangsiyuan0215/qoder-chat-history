@@ -174,6 +174,7 @@ Marketplace release uses OIDC — no `VSCE_PAT` in repo secrets.
 - Workflow: `.github/workflows/publish.yml` (filename is part of the Trusted Publishing policy — **do not rename** without updating Marketplace)
 - Trigger: manual `workflow_dispatch` only (`gh workflow run publish.yml` or Actions UI)
 - Job needs `permissions: id-token: write` + `contents: write` (GitHub Release)
+- Pushing changes under `.github/workflows/` needs GitHub `workflow` scope (or SSH). If HTTPS push is rejected, use SSH or run: `gh auth refresh -h github.com -s workflow,repo,read:org,gist`
 - Requires `@vscode/vsce` **^4.1** (OIDC support)
 - Trusted Publishing policy (publisher `siyuanwang`): owner `wangsiyuan0215`, repo `qoder-chat-history`, workflow `publish.yml`, Environment empty
 - Manage: https://marketplace.visualstudio.com/manage/publishers/siyuanwang → Trusted Publishing
