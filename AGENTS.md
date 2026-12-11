@@ -189,7 +189,7 @@ Typical release: bump `package.json` version → (if user-facing) update README 
 
 **Release constraint (required before every publish):**
 
-1. **更新记录 / Marketplace / GitHub Release notes = plugin user-facing only.** Newest first: version + date. Under each version, group bullets as `#### Features` / `#### Bugfix` / `#### 优化` (omit empty groups). GitHub Release body is copied from that section.
+1. **更新记录 / Marketplace / GitHub Release notes = plugin user-facing only.** Newest first: version + date. Under each version, group bullets as `#### Features` / `#### Bugfix` / `#### Improvements` (omit empty groups). GitHub Release body is copied from that section.
 2. **Do not** put non-plugin work in **更新记录** or release/product description: CI/workflows, AGENTS/docs-for-agents, publish plumbing, repo hygiene, internal refactors with no UX change. Tooling-only version bumps need **no** new **更新记录** section.
 3. If the product pitch itself changed (not just a bugfix), refresh `package.nls.json` **and** every `package.nls.*.json` `qoderChatHistory.description` together — still user-facing only.
 4. When the version includes user-facing changes: do not bump / run **Publish** until step 1 is done in the same release commit (or the commit immediately before publish).
