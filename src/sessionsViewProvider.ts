@@ -499,16 +499,24 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       font: inherit;
       font-weight: 700;
       font-size: 12px;
+      line-height: 16px;
       text-align: left;
       justify-content: flex-start;
     }
     .group-title.collapsible { cursor: pointer; border-radius: 4px; }
-    .group-title.collapsible:hover { background: var(--hover); }
-    .group-label { flex: 0 0 auto; }
+    .group-title.collapsible:hover { color: #000; }
+    .group-title.collapsible:hover .group-count,
+    .group-title.collapsible:hover .chevron { color: inherit; }
+    .group-label,
+    .group-count {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      line-height: 16px;
+    }
     .group-count {
       color: var(--muted);
       font-weight: 500;
-      flex: 0 0 auto;
     }
     .chevron {
       width: 12px;
@@ -518,7 +526,8 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       justify-content: center;
       color: var(--muted);
       flex: 0 0 auto;
-      margin-left: auto;
+      line-height: 0;
+      transform: translateY(1px);
     }
     .chevron svg {
       width: 12px;
@@ -530,6 +539,7 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       stroke-linecap: round;
       stroke-linejoin: round;
       transition: transform 0.12s ease;
+      transform-origin: center;
     }
     .chevron.expanded svg { transform: rotate(90deg); }
     .group-items {
