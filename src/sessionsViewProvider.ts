@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { formatRelativeTimeLocalized, getUiStrings } from "./i18n";
+import { resolvePreservedNavId } from "./navAnchor";
 import { groupSessions, SessionScanner } from "./sessionScanner";
 import type { ChatSession, SessionGroupId, SessionListPayload } from "./types";
 
@@ -758,10 +759,10 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     const unarchiveSvg = '<svg viewBox="64 64 896 896" aria-hidden="true"><path d="M793 242H366v-74c0-6.7-7.7-10.4-12.9-6.3l-142 112a8 8 0 000 12.6l142 112c5.2 4.1 12.9.4 12.9-6.3v-74h415v470H175c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h618c35.3 0 64-28.7 64-64V306c0-35.3-28.7-64-64-64z"/></svg>';
     let searchTimer;
     let scrollTimer;
+    // Caret (Arrow ±1 origin) vs paint (.selected). Mouse More sets caret only.
     let selectedNavId = '';
+    let paintSelection = true;
     let restoreScrollTop = 0;
-    // Mouse "More" should not leave a keyboard anchor; next list paint drops selection.
-    let resetNavOnNextList = false;
     const newChatBtn = document.getElementById('newChatBtn');
     const searchBtn = document.getElementById('searchBtn');
     let ui = {
@@ -773,6 +774,8 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       archive: ${JSON.stringify(strings.archive)},
       unarchive: ${JSON.stringify(strings.unarchive)}
     };
+
+    const resolvePreservedNavId = ${resolvePreservedNavId.toString()};
 
     const escapeHtml = (value) => String(value)
       .replaceAll('&', '&amp;')
@@ -804,11 +807,22 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
 
     const findNavItem = (navId) => getNavItems().find((el) => getNavId(el) === navId);
 
-    const setSelectedNav = (navId, scrollIntoView) => {
-      selectedNavId = navId || '';
+    const lastSessionNavIdInGroup = (groupId) => {
+      const groups = root.querySelectorAll('.group');
+      for (const group of groups) {
+        const title = group.querySelector('.group-title[data-group-id]');
+        if (!title || title.dataset.groupId !== groupId) continue;
+        const sessions = group.querySelectorAll('.session');
+        if (sessions.length === 0) return '';
+        return getNavId(sessions[sessions.length - 1]);
+      }
+      return '';
+    };
+
+    const syncNavDom = (scrollIntoView) => {
       getNavItems().forEach((el) => {
         const on = getNavId(el) === selectedNavId;
-        el.classList.toggle('selected', on);
+        el.classList.toggle('selected', paintSelection && on);
         el.tabIndex = on ? 0 : -1;
       });
       if (!selectedNavId || !scrollIntoView) return;
@@ -818,11 +832,35 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       el.focus({ preventScroll: true });
     };
 
+    // Keyboard / explicit select: caret + .selected paint.
+    const setSelectedNav = (navId, scrollIntoView) => {
+      selectedNavId = navId || '';
+      paintSelection = true;
+      syncNavDom(scrollIntoView);
+    };
+
+    // Mouse More: caret only so next Arrow starts here; hover handles chrome.
+    const setNavCaret = (navId) => {
+      selectedNavId = navId || '';
+      paintSelection = false;
+      syncNavDom(false);
+    };
+
+    const clearNav = () => {
+      selectedNavId = '';
+      paintSelection = true;
+      [newChatBtn, searchBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.remove('selected');
+        btn.tabIndex = -1;
+      });
+    };
+
     const moveSelection = (delta) => {
       const items = getNavItems();
       if (items.length === 0) return;
       const idx = items.findIndex((el) => getNavId(el) === selectedNavId);
-      // No selection yet: Down → New Chat (first); Up → last session/More.
+      // No caret yet: Down → New Chat (first); Up → last session/More.
       const next = idx < 0
         ? (delta > 0 ? 0 : items.length - 1)
         : Math.max(0, Math.min(items.length - 1, idx + delta));
@@ -884,8 +922,8 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     };
 
     const render = (payload) => {
-      const keepSelectedId = resetNavOnNextList ? '' : selectedNavId;
-      resetNavOnNextList = false;
+      const keepSelectedId = selectedNavId;
+      const keepPaint = paintSelection;
       hideTip();
       if (payload.strings) {
         ui = payload.strings;
@@ -901,14 +939,11 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
       if (!payload.groups || payload.groups.length === 0) {
         root.innerHTML = '<div class="empty">' + escapeHtml(payload.query ? ui.emptySearch : ui.empty) + '</div>';
         if (keepSelectedId === 'action:newChat' || keepSelectedId === 'action:search') {
-          setSelectedNav(keepSelectedId, false);
+          selectedNavId = keepSelectedId;
+          paintSelection = keepPaint;
+          syncNavDom(false);
         } else {
-          selectedNavId = '';
-          [newChatBtn, searchBtn].forEach((btn) => {
-            if (!btn) return;
-            btn.classList.remove('selected');
-            btn.tabIndex = -1;
-          });
+          clearNav();
         }
         return;
       }
@@ -980,15 +1015,17 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
         document.documentElement.scrollTop = restoreScrollTop;
         document.body.scrollTop = restoreScrollTop;
 
-        if (keepSelectedId && findNavItem(keepSelectedId)) {
-          setSelectedNav(keepSelectedId, false);
+        const restored = resolvePreservedNavId(
+          keepSelectedId,
+          (id) => Boolean(findNavItem(id)),
+          lastSessionNavIdInGroup
+        );
+        if (restored) {
+          selectedNavId = restored;
+          paintSelection = keepPaint;
+          syncNavDom(false);
         } else {
-          selectedNavId = '';
-          [newChatBtn, searchBtn].forEach((btn) => {
-            if (!btn) return;
-            btn.classList.remove('selected');
-            btn.tabIndex = -1;
-          });
+          clearNav();
         }
 
         const highlightId = payload.highlightSessionId;
@@ -1025,18 +1062,15 @@ export class SessionsViewProvider implements vscode.WebviewViewProvider {
     root.addEventListener('mousedown', (event) => {
       const more = event.target.closest('[data-more-group]');
       if (!more || event.button !== 0) return;
-      // Prevent focus + clear nav so Arrow keys restart from virgin state after load.
+      // No focus ring; caret is applied on click via setNavCaret.
       event.preventDefault();
-      resetNavOnNextList = true;
-      setSelectedNav('', false);
     }, true);
 
     root.addEventListener('click', (event) => {
       hideTip();
       const more = event.target.closest('[data-more-group]');
       if (more) {
-        resetNavOnNextList = true;
-        setSelectedNav('', false);
+        setNavCaret(getNavId(more));
         vscode.postMessage({ type: 'loadMore', groupId: more.dataset.moreGroup });
         return;
       }
